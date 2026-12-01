@@ -99,6 +99,17 @@ export function timeAgo(iso?: string | null): string {
   return fmtDate(iso);
 }
 
+/** 评论/回复时间：1 小时内用相对时间，更早的精确到分钟（YYYY-MM-DD HH:mm） */
+export function commentTime(iso?: string | null): string {
+  if (!iso) return '';
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) return '';
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return '刚刚';
+  if (m < 60) return `${m} 分钟前`;
+  return fmtDateTime(iso);
+}
+
 export function fmtSize(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;

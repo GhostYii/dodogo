@@ -1,7 +1,7 @@
 // 卡片详情弹窗：标题/描述/侧栏字段/清单/评论/附件/活动/Git 关联
 
 import { api, errMsg } from './api';
-import { el, qs, qsa, esc, avatar, userLink, formField, selectBox, fmtDate, fmtDateTime, timeAgo, fmtSize, priorityText } from './util';
+import { el, qs, qsa, esc, avatar, userLink, formField, selectBox, fmtDate, fmtDateTime, timeAgo, commentTime, fmtSize, priorityText } from './util';
 import { toast } from './toast';
 import { openModal, closeModal, confirmDialog, promptDialog } from './modal';
 import { mdToHtml } from './markdown';
@@ -543,7 +543,7 @@ function commentAuthor(c: CommentDto, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'): H
 /** 评论底部一行：时间 + 回复 + 删除（本人） */
 function commentMeta(c: CommentDto, onReply: () => void, onDeleted?: () => void): HTMLElement {
   const meta = el('div', { class: 'comment-meta' });
-  meta.append(el('span', { class: 'comment-time', title: fmtDateTime(c.createdAt), text: timeAgo(c.createdAt) }));
+  meta.append(el('span', { class: 'comment-time', title: fmtDateTime(c.createdAt), text: commentTime(c.createdAt) }));
   const reply = el('button', { class: 'comment-action', type: 'button', text: '回复' });
   reply.addEventListener('click', onReply);
   meta.append(reply);
