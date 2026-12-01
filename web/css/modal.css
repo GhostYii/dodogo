@@ -250,11 +250,15 @@
   padding: 8px 10px;
 }
 .comment-editor { display: flex; flex-direction: column; gap: 6px; }
+/* 评论输入同样是所见即所得编辑器，比描述矮一些 */
+.comment-editor .wys-editor { min-height: 88px; max-height: 240px; }
+.comment-editor .wys-editor .ProseMirror { min-height: 68px; }
 
 /* 附件 */
 .attach-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
 .attach-row { display: flex; align-items: center; gap: 10px; }
 .attach-name { font-weight: 500; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-download { flex-shrink: 0; }
 .attach-row .btn-icon { margin-left: auto; }
 
 /* Git */
