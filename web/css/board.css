@@ -1,26 +1,27 @@
 /* ============ 看板：列 / 卡片 / 拖拽 ============ */
 
-.board-scroll { overflow-x: auto; padding: 4px 2px 12px; }
+.board-scroll { overflow: auto; padding: 4px 2px 8px; }
 
 .board {
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
+  /* 高度撑满看板区域：列高度固定，卡片过多时在列内部滚动，而不是把整页顶长 */
+  height: 100%;
 }
 
 .board-col {
-  width: 280px;
-  /* 列宽自适应：窗口越宽列越宽（上限 420px），窗口变窄时先收缩到 250px 再横向滚动 */
-  flex: 1 1 280px;
-  min-width: 250px;
-  max-width: 420px;
+  /* 列宽自适应：窗口越宽列越宽，窗口变窄时先收缩到 180px 再横向滚动 */
+  flex: 1 1 240px;
+  min-width: 180px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 190px);
+  min-height: 0;
+  overflow: hidden;
 }
 
 .col-head {
@@ -172,17 +173,17 @@
 .add-card-form { display: flex; flex-direction: column; gap: 6px; }
 .add-card-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
-/* 添加列 */
-.add-col-wrap { flex: 0 0 280px; min-width: 250px; max-width: 420px; }
+/* 添加列：紧凑按钮，避免占用一整列宽度导致窄窗口出现横向滚动条 */
+.add-col-wrap { flex: 0 0 auto; align-self: flex-start; }
 .add-col-btn {
-  width: 100%;
-  padding: 10px;
+  padding: 10px 16px;
   border: 1px dashed var(--border);
   border-radius: var(--radius);
   background: none;
   color: var(--text-2);
   font-size: 14px;
   font-family: var(--font);
+  white-space: nowrap;
   cursor: pointer;
 }
 .add-col-btn:hover { border-color: var(--primary); color: var(--primary); }
