@@ -163,6 +163,15 @@
     if (days < 30) return `${days} \u5929\u524D`;
     return fmtDate(iso);
   }
+  function commentTime(iso) {
+    if (!iso) return "";
+    const t = new Date(iso).getTime();
+    if (isNaN(t)) return "";
+    const m = Math.floor((Date.now() - t) / 6e4);
+    if (m < 1) return "\u521A\u521A";
+    if (m < 60) return `${m} \u5206\u949F\u524D`;
+    return fmtDateTime(iso);
+  }
   function fmtSize(n) {
     if (n < 1024) return `${n} B`;
     if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -23490,7 +23499,7 @@ img.ProseMirror-separator {
   }
   function commentMeta(c, onReply, onDeleted) {
     const meta = el("div", { class: "comment-meta" });
-    meta.append(el("span", { class: "comment-time", title: fmtDateTime(c.createdAt), text: timeAgo(c.createdAt) }));
+    meta.append(el("span", { class: "comment-time", title: fmtDateTime(c.createdAt), text: commentTime(c.createdAt) }));
     const reply = el("button", { class: "comment-action", type: "button", text: "\u56DE\u590D" });
     reply.addEventListener("click", onReply);
     meta.append(reply);
