@@ -6,6 +6,7 @@ pub mod db;
 pub mod error;
 pub mod gitlab;
 pub mod handlers;
+pub mod importer;
 pub mod markdown;
 pub mod middleware;
 pub mod models;

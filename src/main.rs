@@ -10,6 +10,7 @@ use dodogo::state::AppState;
 async fn main() -> anyhow::Result<()> {
     // 解析命令行参数（支持 --config /path）
     let config_path = parse_config_path();
+    let argv: Vec<String> = std::env::args().collect();
 
     let config = Config::load(config_path.as_deref())?;
     config.ensure_dirs()?;
@@ -18,6 +19,13 @@ async fn main() -> anyhow::Result<()> {
 
     let master_key = dodogo::crypto::load_or_create_master_key(&config.master_key_file_path())?;
     let pool = init_pool(&config).await?;
+
+    // 子命令：数据导入（跑完即退出，不启动 HTTP 服务）
+    if argv.get(1).map(String::as_str) == Some("import-focalboard") {
+        let args = dodogo::importer::Args::parse(&argv[2..])?;
+        return dodogo::importer::run(&pool, &config.uploads_dir(), &args).await;
+    }
+
     let state = AppState::new(pool, config.clone(), master_key);
 
     // 后台任务
