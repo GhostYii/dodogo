@@ -276,6 +276,7 @@ pub async fn run(pool: &SqlitePool, uploads_dir: &Path, args: &Args) -> anyhow::
             }
         }
 
+        let mut image_links: HashMap<String, String> = HashMap::new();
         for img in &card.images {
             let Ok(bytes) = tokio::fs::read(&img.source).await else {
                 missing_files += 1;
@@ -304,7 +305,21 @@ pub async fn run(pool: &SqlitePool, uploads_dir: &Path, args: &Args) -> anyhow::
                 .bind(aid)
                 .execute(pool)
                 .await?;
+            image_links.insert(
+                img.block_id.clone(),
+                format!("![{}](/api/attachments/{aid}/download?inline=1)", img.file_name),
+            );
             attachments += 1;
+        }
+
+        // 把描述里的图片占位符换成真正的 Markdown 图片（位置与 Focalboard 一致）
+        if card.description.contains("{{img:") {
+            let rendered = fill_images(&card.description, &image_links);
+            sqlx::query("UPDATE cards SET description = ? WHERE id = ?")
+                .bind(&rendered)
+                .bind(card_id)
+                .execute(pool)
+                .await?;
         }
 
         for c in &card.comments {
@@ -487,6 +502,8 @@ struct CommentPlan {
 }
 
 struct ImagePlan {
+    /// Focalboard 里对应的 image 块 id，用于在描述 Markdown 中回填图片位置。
+    block_id: String,
     file_name: String,
     source: PathBuf,
     ext: String,
@@ -721,7 +738,11 @@ fn build_content(
                 let done = b.fields.get("value").and_then(Value::as_bool).unwrap_or(false);
                 checklist.push((b.title.clone(), done));
             }
-            "image" | "attachment" | "video" | "audio" => images.push(b.id.clone()),
+            // 图片先占位，落库拿到附件 id 后再回填成 Markdown 图片
+            "image" | "attachment" | "video" | "audio" => {
+                images.push(b.id.clone());
+                blocks.push(format!("{{{{img:{}}}}}", b.id));
+            }
             "divider" => blocks.push("---".into()),
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
                 let level = b.kind[1..].parse::<usize>().unwrap_or(1).clamp(1, 6);
@@ -749,6 +770,49 @@ fn build_content(
     }
 
     (blocks.join("\n\n"), checklist, images)
+}
+
+/// 把描述里的 `{{img:<block_id>}}` 占位符替换成真正的 Markdown 图片。
+/// 找不到对应附件（源文件缺失）的占位符整段丢弃，并压掉多余空行。
+fn fill_images(description: &str, links: &HashMap<String, String>) -> String {
+    let mut out = String::with_capacity(description.len());
+    let mut rest = description;
+    while let Some(start) = rest.find("{{img:") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + "{{img:".len()..];
+        match after.find("}}") {
+            Some(end) => {
+                if let Some(md) = links.get(after[..end].trim()) {
+                    out.push_str(md);
+                }
+                rest = &after[end + 2..];
+            }
+            None => {
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+
+    // 丢弃占位符后可能留下连续空行，压回标准段落间距
+    let mut cleaned = String::with_capacity(out.len());
+    let mut blank = 0;
+    for line in out.split('\n') {
+        if line.trim().is_empty() {
+            blank += 1;
+            continue;
+        }
+        if !cleaned.is_empty() {
+            let keep = blank.min(1);
+            for _ in 0..keep {
+                cleaned.push('\n');
+            }
+        }
+        cleaned.push_str(line);
+        cleaned.push('\n');
+        blank = 0;
+    }
+    cleaned.trim_end().to_string()
 }
 
 fn flatten_order(value: &Value, out: &mut Vec<String>) {
@@ -815,6 +879,7 @@ async fn resolve_image(
         return Ok(None);
     }
     Ok(Some(ImagePlan {
+        block_id: b.id.clone(),
         ext: if ext.is_empty() { "png".into() } else { ext },
         mime: mime_guess::from_path(&name).first_or_octet_stream().to_string(),
         file_name: name,
