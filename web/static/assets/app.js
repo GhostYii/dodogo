@@ -24300,7 +24300,7 @@ img.ProseMirror-separator {
     setupColumnDrag(head, col);
     const body = el("div", { class: "col-cards", "data-col-body": String(col.id) });
     for (const card of cards) {
-      const node = buildCard(card);
+      const node = buildCard(card, col.isDone);
       if (!matchFilters(card)) node.classList.add("filtered-out");
       body.append(node);
     }
@@ -24430,7 +24430,7 @@ img.ProseMirror-separator {
       toast(errMsg(e), "error");
     }
   }
-  function buildCard(card) {
+  function buildCard(card, doneColumn = false) {
     const node = el("div", { class: "card", draggable: "true", "data-card": String(card.id) });
     const cardLabels = data.labels.filter((l) => card.labelIds.includes(l.id));
     if (card.coverUrl) {
@@ -24456,7 +24456,7 @@ img.ProseMirror-separator {
       right.append(el("span", { class: "muted card-checklist", text: `\u2611 ${card.checklistDone}/${card.checklistTotal}` }));
     }
     if (card.dueDate) {
-      const overdue = card.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      const overdue = !doneColumn && card.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
       right.append(el("span", { class: "card-due" + (overdue ? " overdue" : ""), text: fmtDate(card.dueDate) }));
     }
     if (card.assignee) {
