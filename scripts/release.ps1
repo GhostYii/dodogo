@@ -17,21 +17,24 @@ cargo build --release -p dodogo-desktop
 Pop-Location
 
 Write-Host "==> 3/5 组装发布包"
+# 先装进暂存目录，压缩包只含程序与配置；本地 release\DoDoGo 只覆盖程序文件，
+# 绝不删除 data/（那是用户真正的数据库与附件）。
 $dist = "$root\release\DoDoGo"
-if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
-New-Item -ItemType Directory -Force -Path $dist | Out-Null
-Copy-Item "$root\target\release\dodogo.exe" "$dist\dodogo.exe" -Force
-Copy-Item "$root\target\release\dodogo-desktop.exe" "$dist\dodogo-desktop.exe" -Force
-Copy-Item "$root\config\config.example.toml" "$dist\config.example.toml" -Force
-Copy-Item "$root\config\config.toml" "$dist\config.toml" -Force
-Copy-Item "$root\scripts\install-windows.ps1" "$dist\install-windows.ps1" -Force
-Copy-Item "$root\scripts\install-linux.sh" "$dist\install-linux.sh" -Force
-Copy-Item "$root\README.md" "$dist\README.md" -Force
+$stage = "$root\release\.stage"
+if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+Copy-Item "$root\target\release\dodogo.exe" "$stage\dodogo.exe" -Force
+Copy-Item "$root\target\release\dodogo-desktop.exe" "$stage\dodogo-desktop.exe" -Force
+Copy-Item "$root\config\config.example.toml" "$stage\config.example.toml" -Force
+Copy-Item "$root\config\config.toml" "$stage\config.toml" -Force
+Copy-Item "$root\scripts\install-windows.ps1" "$stage\install-windows.ps1" -Force
+Copy-Item "$root\scripts\install-linux.sh" "$stage\install-linux.sh" -Force
+Copy-Item "$root\README.md" "$stage\README.md" -Force
 
 Write-Host "==> 4/5 压缩与校验"
 $zip = "$root\release\dodogo-v$version-windows-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
-Compress-Archive -Path "$dist\*" -DestinationPath $zip -Force
+Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
 @"
 # DoDoGo v$version Release
@@ -64,6 +67,10 @@ $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
 "@ | Set-Content "$root\release\RELEASE-v$version.md" -Encoding UTF8
 
 Write-Host "==> 5/5 完成"
+New-Item -ItemType Directory -Force -Path $dist | Out-Null
+Copy-Item "$stage\*" $dist -Force
+Remove-Item -Recurse -Force $stage
+Write-Host "  本地运行目录已更新：$dist（data/ 保持原样）"
 Write-Host "  包：$zip"
 Write-Host "  校验：$hash"
 Write-Host "  说明：$root\release\RELEASE-v$version.md"
