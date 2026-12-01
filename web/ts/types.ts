@@ -75,8 +75,25 @@ export interface CommentDto {
   displayName: string;
   avatarPath: string | null;
   contentHtml: string;
+  /** 顶级评论为 null；回复为所属顶级评论 id */
+  parentId: number | null;
+  /** 回复的目标用户（用于显示「回复 @某人」） */
+  replyToUserId: number | null;
+  replyToName: string | null;
+  /** 该评论下的回复总数（顶级评论有意义） */
+  replyCount: number;
+  /** 回复数不超过 2 条时后端直接预加载 */
+  replies?: CommentDto[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** 评论回复分页结果 */
+export interface ReplyPage {
+  items: CommentDto[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface ChecklistItemDto {
@@ -207,6 +224,8 @@ export interface CardDetail {
   createdAt: string;
   updatedAt: string;
   comments: CommentDto[];
+  /** 评论总数（含回复） */
+  commentCount: number;
   checklists: ChecklistDto[];
   attachments: AttachmentDto[];
   activities: ActivityDto[];

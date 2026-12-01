@@ -6,7 +6,7 @@ import { toast } from './toast';
 import { openModal, closeModal, confirmDialog, promptDialog } from './modal';
 import { mdToHtml } from './markdown';
 import { createWysiwygEditor, type WysiwygEditor } from './editor';
-import type { CardDetail, LabelDto, AssigneeDto, MemberDto, MilestoneDto, VersionDto, CommentDto, AttachmentDto, ActivityDto, GitCommitDto } from './types';
+import type { CardDetail, LabelDto, AssigneeDto, MemberDto, MilestoneDto, VersionDto, CommentDto, ReplyPage, AttachmentDto, ActivityDto, GitCommitDto } from './types';
 
 let currentCardId: number | null = null;
 let detail: CardDetail | null = null;
@@ -456,22 +456,28 @@ function buildAddChecklistItem(clId: number): HTMLElement {
   return wrap;
 }
 
-// ============ 评论 ============
+// ============ 评论（B 站风格：头像昵称一行、正文独立、时间在正文下方、支持回复）============
 
-function buildComments(d: CardDetail): HTMLElement {
-  const sec = el('section', { class: 'cd-section' });
-  sec.append(el('h4', { class: 'cd-section-title', text: `评论（${d.comments.length}）` }));
+/** 回复区每页条数 */
+const REPLY_PAGE_SIZE = 10;
 
-  const list = el('div', { class: 'comment-list' });
-  for (const c of d.comments) list.append(buildCommentRow(c));
-  sec.append(list);
+interface CommentEditorHandle {
+  el: HTMLElement;
+  wys: WysiwygEditor;
+  focus: () => void;
+  destroy: () => void;
+}
 
-  const editor = el('div', { class: 'comment-editor' });
-
-  // 评论区同样是所见即所得编辑器（与描述一致）：输入即排版，提交时转回 Markdown 入库
-  currentCommentEditor?.destroy();
-  const wys = createWysiwygEditor({ placeholder: '输入评论，支持 Markdown 格式；可直接粘贴图片' });
-  currentCommentEditor = wys;
+/** 创建一个评论输入框（所见即所得，支持直接粘贴图片上传）。 */
+function createCommentEditor(opts: {
+  placeholder: string;
+  submitText?: string;
+  withCancel?: boolean;
+  onCancel?: () => void;
+  onSubmit: (markdown: string) => Promise<void>;
+}): CommentEditorHandle {
+  const wrap = el('div', { class: 'comment-editor' });
+  const wys = createWysiwygEditor({ placeholder: opts.placeholder });
 
   wys.root.addEventListener('paste', async (e: ClipboardEvent) => {
     const files = e.clipboardData?.files;
@@ -485,27 +491,28 @@ function buildComments(d: CardDetail): HTMLElement {
         fd.append('file', f);
         const a = await api<{ id: number; fileName: string }>(`/cards/${currentCardId}/attachments`, { method: 'POST', form: fd });
         wys.editor.chain().focus().setImage({ src: `/api/attachments/${a.id}/download?inline=1`, alt: a.fileName }).run();
-        toast('图片已上传并插入评论', 'success');
+        toast('图片已上传并插入', 'success');
       } catch (err) {
         toast(errMsg(err), 'error');
       }
     }
   });
 
-  const hint = el('div', { class: 'muted field-hint', text: 'Ctrl+Enter 提交' });
-  const submit = el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: '评论' });
+  const actions = el('div', { class: 'modal-actions comment-actions' });
+  const submit = el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: opts.submitText ?? '评论' });
+  let busy = false;
   async function post(): Promise<void> {
     const v = wys.getMarkdown().trim();
-    if (!v) return;
+    if (!v || busy) return;
+    busy = true;
     submit.disabled = true;
     try {
-      await api(`/cards/${currentCardId}/comments`, { method: 'POST', body: { content: v } });
+      await opts.onSubmit(v);
       wys.editor.commands.clearContent(true);
-      notifyCardChanged();
-      await refreshOpenCard();
     } catch (e) {
       toast(errMsg(e), 'error');
     }
+    busy = false;
     submit.disabled = false;
   }
   wys.root.addEventListener('keydown', (e) => {
@@ -515,25 +522,228 @@ function buildComments(d: CardDetail): HTMLElement {
     }
   });
   submit.addEventListener('click', () => void post());
-  const actions = el('div', { class: 'modal-actions' });
   actions.append(submit);
-  editor.append(wys.root, hint, actions);
-  sec.append(editor);
-  return sec;
+  if (opts.withCancel) {
+    const cancel = el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: '取消' });
+    cancel.addEventListener('click', () => opts.onCancel?.());
+    actions.append(cancel);
+  }
+  wrap.append(wys.root, el('div', { class: 'muted field-hint', text: 'Ctrl+Enter 提交' }), actions);
+  return { el: wrap, wys, focus: () => wys.focus(), destroy: () => wys.destroy() };
 }
 
+/** 评论作者（头像 + 昵称，点击进入成员主页） */
+function commentAuthor(c: CommentDto, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'): HTMLElement {
+  const a = el('a', { class: 'user-link comment-author', href: `/users/${c.userId}` });
+  a.append(avatar({ id: c.userId, avatarPath: c.avatarPath, displayName: c.displayName, username: c.username }, size));
+  a.append(el('span', { class: 'comment-name', text: (c.displayName || c.username || '?').trim() }));
+  return a;
+}
+
+/** 评论底部一行：时间 + 回复 + 删除（本人） */
+function commentMeta(c: CommentDto, onReply: () => void, onDeleted?: () => void): HTMLElement {
+  const meta = el('div', { class: 'comment-meta' });
+  meta.append(el('span', { class: 'comment-time', title: fmtDateTime(c.createdAt), text: timeAgo(c.createdAt) }));
+  const reply = el('button', { class: 'comment-action', type: 'button', text: '回复' });
+  reply.addEventListener('click', onReply);
+  meta.append(reply);
+  if (currentUserId && c.userId === currentUserId) {
+    const del = el('button', { class: 'comment-action comment-danger', type: 'button', text: '删除' });
+    del.addEventListener('click', async () => {
+      const ok = await confirmDialog('确定删除这条评论吗？', { title: '删除评论', danger: true, okText: '删除' });
+      if (!ok) return;
+      try {
+        await api(`/comments/${c.id}`, { method: 'DELETE' });
+        notifyCardChanged();
+        if (onDeleted) onDeleted();
+        else await refreshOpenCard();
+      } catch (e) {
+        toast(errMsg(e), 'error');
+      }
+    });
+    meta.append(del);
+  }
+  return meta;
+}
+
+/** 在指定容器里打开「回复 @某人」输入框 */
+function openReplyEditor(box: HTMLElement, target: CommentDto, after: () => Promise<void>): void {
+  box.replaceChildren();
+  let editor: CommentEditorHandle;
+  editor = createCommentEditor({
+    placeholder: `回复 @${(target.displayName || target.username || '').trim()}`,
+    submitText: '回复',
+    withCancel: true,
+    onCancel: () => {
+      editor.destroy();
+      box.replaceChildren();
+    },
+    onSubmit: async (md) => {
+      await api(`/cards/${currentCardId}/comments`, { method: 'POST', body: { content: md, parent_id: target.id } });
+      notifyCardChanged();
+      editor.destroy();
+      box.replaceChildren();
+      await after();
+    },
+  });
+  box.append(editor.el);
+  editor.focus();
+}
+
+/** 单个顶级评论（含它的回复区） */
 function buildCommentRow(c: CommentDto): HTMLElement {
-  const row = el('div', { class: 'comment' });
-  row.append(userLink({ id: c.userId, avatarPath: c.avatarPath, displayName: c.displayName, username: c.username }, 'sm'));
-  const main = el('div', { class: 'comment-main' });
+  const item = el('div', { class: 'comment-item' });
+
   const head = el('div', { class: 'comment-head' });
-  head.append(el('span', { class: 'muted', text: timeAgo(c.createdAt) }));
-  main.append(head);
-  const content = el('div', { class: 'markdown-body' });
-  content.innerHTML = c.contentHtml;
-  main.append(content);
-  row.append(main);
-  return row;
+  head.append(commentAuthor(c, 'md'));
+  item.append(head);
+
+  const body = el('div', { class: 'comment-body markdown-body' });
+  body.innerHTML = c.contentHtml;
+  item.append(body);
+
+  const replies = createReplies(c);
+  const replyBox = el('div', { class: 'comment-reply-box' });
+  item.append(commentMeta(c, () => openReplyEditor(replyBox, c, replies.refresh), () => void replies.refresh()));
+  item.append(replyBox);
+  item.append(replies.el);
+  return item;
+}
+
+/**
+ * 回复区：不超过 2 条直接展开，超过则先显示「共 N 条回复」，点开后按 10 条一页分页浏览。
+ */
+function createReplies(c: CommentDto): { el: HTMLElement; refresh: () => Promise<void> } {
+  const wrap = el('div', { class: 'comment-replies' });
+  const listEl = el('div', { class: 'reply-list' });
+  const pager = el('div', { class: 'reply-pager' });
+  const more = el('button', { class: 'replies-more', type: 'button' });
+
+  let total = c.replyCount;
+  let expanded = total <= 2;
+  let page = 1;
+
+  const totalPages = (): number => Math.max(1, Math.ceil(total / REPLY_PAGE_SIZE));
+
+  function renderPager(): void {
+    pager.replaceChildren();
+    const pages = totalPages();
+    if (!expanded || pages <= 1) return;
+    const mk = (label: string, target: number, active = false, disabled = false): HTMLElement => {
+      const b = el('button', { class: `reply-page${active ? ' is-active' : ''}`, type: 'button', text: label });
+      if (disabled) b.disabled = true;
+      b.addEventListener('click', () => void loadPage(target));
+      return b;
+    };
+    pager.append(mk('上一页', Math.max(1, page - 1), false, page <= 1));
+    const from = Math.max(1, Math.min(page - 2, pages - 4));
+    const to = Math.min(pages, from + 4);
+    for (let p = from; p <= to; p++) pager.append(mk(String(p), p, p === page));
+    pager.append(mk('下一页', Math.min(pages, page + 1), false, page >= pages));
+  }
+
+  function updateMore(): void {
+    if (expanded) {
+      more.remove();
+      return;
+    }
+    more.replaceChildren(el('span', { text: `共 ${total} 条回复` }), el('span', { class: 'replies-arrow', text: '›' }));
+    more.addEventListener('click', () => {
+      expanded = true;
+      updateMore();
+      void loadPage(1);
+    });
+  }
+
+  function buildReplyRow(r: CommentDto): HTMLElement {
+    const row = el('div', { class: 'reply-item' });
+    const head = el('div', { class: 'comment-head' });
+    head.append(commentAuthor(r, 'sm'));
+    if (r.replyToUserId) {
+      const name = (r.replyToName || '').trim();
+      head.append(el('span', { class: 'reply-to', text: name ? `回复 @${name}` : '回复' }));
+    }
+    row.append(head);
+
+    const body = el('div', { class: 'comment-body markdown-body' });
+    body.innerHTML = r.contentHtml;
+    row.append(body);
+
+    const box = el('div', { class: 'comment-reply-box' });
+    row.append(commentMeta(r, () => openReplyEditor(box, r, refresh), () => void refresh()));
+    row.append(box);
+    return row;
+  }
+
+  function renderItems(items: CommentDto[]): void {
+    listEl.replaceChildren();
+    for (const r of items) listEl.append(buildReplyRow(r));
+  }
+
+  async function loadPage(p: number): Promise<void> {
+    try {
+      const res = await api<ReplyPage>(`/comments/${c.id}/replies?page=${p}&page_size=${REPLY_PAGE_SIZE}`);
+      total = res.total;
+      c.replyCount = res.total;
+      page = res.page || p;
+      renderItems(res.items || []);
+      renderPager();
+      updateMore();
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    }
+  }
+
+  async function refresh(): Promise<void> {
+    expanded = true;
+    await loadPage(totalPages());
+  }
+
+  wrap.append(more, listEl, pager);
+  if (total <= 0) {
+    wrap.replaceChildren();
+  } else if (expanded) {
+    if (c.replies && c.replies.length) {
+      renderItems(c.replies);
+      renderPager();
+      updateMore();
+    } else {
+      void loadPage(1);
+    }
+  } else {
+    updateMore();
+  }
+  return { el: wrap, refresh };
+}
+
+function buildComments(d: CardDetail): HTMLElement {
+  const sec = el('section', { class: 'cd-section comment-section' });
+  const total = d.commentCount ?? d.comments.length;
+  sec.append(el('h4', { class: 'cd-section-title', text: `评论（${total}）` }));
+
+  // 发表框在顶部（与 B 站一致）
+  const editorBox = el('div', { class: 'comment-publish' });
+  currentCommentEditor?.destroy();
+  const editor = createCommentEditor({
+    placeholder: '输入评论，支持 Markdown 格式；可直接粘贴图片',
+    onSubmit: async (md) => {
+      await api(`/cards/${currentCardId}/comments`, { method: 'POST', body: { content: md } });
+      notifyCardChanged();
+      await refreshOpenCard();
+    },
+  });
+  currentCommentEditor = editor.wys;
+  editorBox.append(editor.el);
+  sec.append(editorBox);
+
+  const list = el('div', { class: 'comment-list' });
+  if (!d.comments.length) {
+    list.append(el('div', { class: 'comment-empty', text: '还没有评论，来说两句吧' }));
+  } else {
+    for (const c of d.comments) list.append(buildCommentRow(c));
+  }
+  sec.append(list);
+  return sec;
 }
 
 // ============ 附件 ============
