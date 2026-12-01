@@ -8,6 +8,7 @@ pub mod gitlab;
 pub mod handlers;
 pub mod importer;
 pub mod markdown;
+pub mod media;
 pub mod middleware;
 pub mod models;
 pub mod permission;

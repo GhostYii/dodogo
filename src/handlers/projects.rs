@@ -164,9 +164,8 @@ async fn upload_icon(
             if data.len() > state.config.upload.max_image_mb * 1024 * 1024 {
                 return Err(AppError::Param("图片超过大小限制".into()));
             }
-            let ext = file_name.rsplit('.').next().unwrap_or("png").to_lowercase();
-            let safe_ext = if ["jpg", "jpeg", "png", "gif", "webp"].contains(&ext.as_str()) { ext } else { "png".into() };
-            let hash = crate::crypto::sha256_hex(&String::from_utf8_lossy(&data));
+            let safe_ext = crate::media::image_ext(&file_name, &data).map_err(AppError::Param)?;
+            let hash = crate::crypto::sha256_hex_bytes(&data);
             let rel = format!("icons/project-{}-{}.{}", p.id, &hash[..16], safe_ext);
             let abs = state.config.uploads_dir().join(&rel);
             if let Some(parent) = abs.parent() {
