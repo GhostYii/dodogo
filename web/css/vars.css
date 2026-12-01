@@ -201,6 +201,10 @@ textarea.input { resize: vertical; }
 }
 .pwd-toggle:hover { color: var(--text); background: var(--surface-2); }
 
+/* 隐藏 WebView2/Edge 密码框自带的「显示密码」按钮，避免与自定义按钮重复出现两个 */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear { display: none; }
+
 /* 添加成员自动匹配 */
 .autocomplete { position: relative; }
 .autocomplete-list {
