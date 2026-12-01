@@ -198,7 +198,7 @@ function buildColumn(col: ColumnDto): HTMLElement {
 
   const body = el('div', { class: 'col-cards', 'data-col-body': String(col.id) });
   for (const card of cards) {
-    const node = buildCard(card);
+    const node = buildCard(card, col.isDone);
     if (!matchFilters(card)) node.classList.add('filtered-out');
     body.append(node);
   }
@@ -342,7 +342,7 @@ async function moveColumn(columnId: number, targetIndex: number): Promise<void> 
   }
 }
 
-function buildCard(card: CardSummary): HTMLElement {
+function buildCard(card: CardSummary, doneColumn = false): HTMLElement {
   const node = el('div', { class: 'card', draggable: 'true', 'data-card': String(card.id) });
   const cardLabels = data!.labels.filter((l) => card.labelIds.includes(l.id));
 
@@ -375,7 +375,8 @@ function buildCard(card: CardSummary): HTMLElement {
     right.append(el('span', { class: 'muted card-checklist', text: `☑ ${card.checklistDone}/${card.checklistTotal}` }));
   }
   if (card.dueDate) {
-    const overdue = card.dueDate < new Date().toISOString().slice(0, 10);
+    // 已完成列里的卡片不再标红：那个日期通常代表「完成时间」，不是逾期
+    const overdue = !doneColumn && card.dueDate < new Date().toISOString().slice(0, 10);
     right.append(el('span', { class: 'card-due' + (overdue ? ' overdue' : ''), text: fmtDate(card.dueDate) }));
   }
   if (card.assignee) {
