@@ -1,6 +1,6 @@
 [package]
 name = "dodogo-desktop"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 description = "DoDoGo 桌面客户端壳：自动拉起后端服务并以内嵌 WebView 呈现界面"
 build = "build.rs"
@@ -10,6 +10,10 @@ tao = "0.30"
 wry = "0.50"
 ureq = "2"
 image = { version = "0.25", default-features = false, features = ["png"] }
+
+# 系统托盘：仅 Windows 需要（Linux 走 libappindicator/gtk，会与 tao 的 gtk 版本冲突）
+[target.'cfg(windows)'.dependencies]
+tray-icon = "0.14"
 
 [build-dependencies]
 winres = "0.1"
