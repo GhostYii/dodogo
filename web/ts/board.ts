@@ -41,6 +41,8 @@ export function initBoard(): void {
     }
   });
 
+  qs('#btn-add-column')?.addEventListener('click', () => void promptAddColumn());
+
   const qInput = qs<HTMLInputElement>('#filter-q');
   qInput?.addEventListener('input', debounce(() => {
     filterQ = qInput.value.trim();
@@ -462,19 +464,21 @@ function buildAddCard(colId: number): HTMLElement {
   return wrap;
 }
 
+async function promptAddColumn(): Promise<void> {
+  const name = await promptDialog('新建列', '列名');
+  if (!name) return;
+  try {
+    await api(`/boards/${boardId}/columns`, { method: 'POST', body: { name } });
+    await load();
+  } catch (e) {
+    toast(errMsg(e), 'error');
+  }
+}
+
 function buildAddColumn(): HTMLElement {
   const wrap = el('div', { class: 'add-col-wrap' });
   const btn = el('button', { class: 'add-col-btn', type: 'button', text: '+ 添加列' });
-  btn.addEventListener('click', async () => {
-    const name = await promptDialog('新建列', '列名');
-    if (!name) return;
-    try {
-      await api(`/boards/${boardId}/columns`, { method: 'POST', body: { name } });
-      await load();
-    } catch (e) {
-      toast(errMsg(e), 'error');
-    }
-  });
+  btn.addEventListener('click', () => void promptAddColumn());
   wrap.append(btn);
   return wrap;
 }
