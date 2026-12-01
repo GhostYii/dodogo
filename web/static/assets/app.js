@@ -24367,6 +24367,7 @@ img.ProseMirror-separator {
         toast(errMsg(e), "error");
       }
     });
+    qs("#btn-add-column")?.addEventListener("click", () => void promptAddColumn());
     const qInput = qs("#filter-q");
     qInput?.addEventListener("input", debounce(() => {
       filterQ = qInput.value.trim();
@@ -24734,19 +24735,20 @@ img.ProseMirror-separator {
     wrap2.append(btn, form);
     return wrap2;
   }
+  async function promptAddColumn() {
+    const name = await promptDialog("\u65B0\u5EFA\u5217", "\u5217\u540D");
+    if (!name) return;
+    try {
+      await api(`/boards/${boardId}/columns`, { method: "POST", body: { name } });
+      await load();
+    } catch (e) {
+      toast(errMsg(e), "error");
+    }
+  }
   function buildAddColumn() {
     const wrap2 = el("div", { class: "add-col-wrap" });
     const btn = el("button", { class: "add-col-btn", type: "button", text: "+ \u6DFB\u52A0\u5217" });
-    btn.addEventListener("click", async () => {
-      const name = await promptDialog("\u65B0\u5EFA\u5217", "\u5217\u540D");
-      if (!name) return;
-      try {
-        await api(`/boards/${boardId}/columns`, { method: "POST", body: { name } });
-        await load();
-      } catch (e) {
-        toast(errMsg(e), "error");
-      }
-    });
+    btn.addEventListener("click", () => void promptAddColumn());
     wrap2.append(btn);
     return wrap2;
   }
