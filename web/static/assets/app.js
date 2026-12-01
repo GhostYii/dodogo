@@ -123,10 +123,10 @@
       const btn = el("button", { class: "pwd-toggle", type: "button", title: "\u663E\u793A\u5BC6\u7801", "aria-label": "\u663E\u793A\u5BC6\u7801" });
       btn.textContent = "\u{1F441}";
       btn.addEventListener("click", () => {
-        const show = input.type === "password";
-        input.type = show ? "text" : "password";
-        btn.textContent = show ? "\u{1F648}" : "\u{1F441}";
-        btn.title = show ? "\u9690\u85CF\u5BC6\u7801" : "\u663E\u793A\u5BC6\u7801";
+        const show2 = input.type === "password";
+        input.type = show2 ? "text" : "password";
+        btn.textContent = show2 ? "\u{1F648}" : "\u{1F441}";
+        btn.title = show2 ? "\u9690\u85CF\u5BC6\u7801" : "\u663E\u793A\u5BC6\u7801";
       });
       wrap2.appendChild(btn);
     });
@@ -421,9 +421,9 @@
     // :: (string, string, any) → OrderedMap
     // Add a key after the given key. If `place` is not found, the new
     // key is added to the end.
-    addBefore: function(place, key, value) {
+    addBefore: function(place2, key, value) {
       var without = this.remove(key), content = without.content.slice();
-      var found2 = without.find(place);
+      var found2 = without.find(place2);
       content.splice(found2 == -1 ? content.length : found2, 0, key, value);
       return new OrderedMap(content);
     },
@@ -1464,18 +1464,18 @@
     @internal
     */
     static resolveCached(doc3, pos) {
-      let cache = resolveCache.get(doc3);
-      if (cache) {
-        for (let i = 0; i < cache.elts.length; i++) {
-          let elt = cache.elts[i];
+      let cache2 = resolveCache.get(doc3);
+      if (cache2) {
+        for (let i = 0; i < cache2.elts.length; i++) {
+          let elt = cache2.elts[i];
           if (elt.pos == pos)
             return elt;
         }
       } else {
-        resolveCache.set(doc3, cache = new ResolveCache());
+        resolveCache.set(doc3, cache2 = new ResolveCache());
       }
-      let result = cache.elts[cache.i] = _ResolvedPos.resolve(doc3, pos);
-      cache.i = (cache.i + 1) % resolveCacheSize;
+      let result = cache2.elts[cache2.i] = _ResolvedPos.resolve(doc3, pos);
+      cache2.i = (cache2.i + 1) % resolveCacheSize;
       return result;
     }
   };
@@ -11274,7 +11274,7 @@
     document container. If it is `null`, the editor will not be
     added to the document.
     */
-    constructor(place, props) {
+    constructor(place2, props) {
       this._root = null;
       this.focused = false;
       this.trackWrites = null;
@@ -11292,13 +11292,13 @@
       this.directPlugins = props.plugins || [];
       this.directPlugins.forEach(checkStateComponent);
       this.dispatch = this.dispatch.bind(this);
-      this.dom = place && place.mount || document.createElement("div");
-      if (place) {
-        if (place.appendChild)
-          place.appendChild(this.dom);
-        else if (typeof place == "function")
-          place(this.dom);
-        else if (place.mount)
+      this.dom = place2 && place2.mount || document.createElement("div");
+      if (place2) {
+        if (place2.appendChild)
+          place2.appendChild(this.dom);
+        else if (typeof place2 == "function")
+          place2(this.dom);
+        else if (place2.mount)
           this.mounted = true;
       }
       this.editable = getEditable(this);
@@ -20451,23 +20451,23 @@ img.ProseMirror-separator {
   var readFromCache;
   var addToCache;
   if (typeof WeakMap != "undefined") {
-    let cache = /* @__PURE__ */ new WeakMap();
-    readFromCache = (key) => cache.get(key);
+    let cache2 = /* @__PURE__ */ new WeakMap();
+    readFromCache = (key) => cache2.get(key);
     addToCache = (key, value) => {
-      cache.set(key, value);
+      cache2.set(key, value);
       return value;
     };
   } else {
-    const cache = [];
+    const cache2 = [];
     const cacheSize = 10;
     let cachePos = 0;
     readFromCache = (key) => {
-      for (let i = 0; i < cache.length; i += 2) if (cache[i] == key) return cache[i + 1];
+      for (let i = 0; i < cache2.length; i += 2) if (cache2[i] == key) return cache2[i + 1];
     };
     addToCache = (key, value) => {
       if (cachePos == cacheSize) cachePos = 0;
-      cache[cachePos++] = key;
-      return cache[cachePos++] = value;
+      cache2[cachePos++] = key;
+      return cache2[cachePos++] = value;
     };
   }
   var TableMap = class {
@@ -20523,22 +20523,22 @@ img.ProseMirror-separator {
     cellsInRect(rect) {
       const result = [];
       const seen = {};
-      for (let row = rect.top; row < rect.bottom; row++) for (let col = rect.left; col < rect.right; col++) {
-        const index = row * this.width + col;
+      for (let row2 = rect.top; row2 < rect.bottom; row2++) for (let col = rect.left; col < rect.right; col++) {
+        const index = row2 * this.width + col;
         const pos = this.map[index];
         if (seen[pos]) continue;
         seen[pos] = true;
-        if (col == rect.left && col && this.map[index - 1] == pos || row == rect.top && row && this.map[index - this.width] == pos) continue;
+        if (col == rect.left && col && this.map[index - 1] == pos || row2 == rect.top && row2 && this.map[index - this.width] == pos) continue;
         result.push(pos);
       }
       return result;
     }
-    positionAt(row, col, table2) {
+    positionAt(row2, col, table2) {
       for (let i = 0, rowStart = 0; ; i++) {
         const rowEnd = rowStart + table2.child(i).nodeSize;
-        if (i == row) {
-          let index = col + row * this.width;
-          const rowEndIndex = (row + 1) * this.width;
+        if (i == row2) {
+          let index = col + row2 * this.width;
+          const rowEndIndex = (row2 + 1) * this.width;
           while (index < rowEndIndex && this.map[index] < rowStart) index++;
           return index == rowEndIndex ? rowEnd - 1 : this.map[index];
         }
@@ -20557,8 +20557,8 @@ img.ProseMirror-separator {
     let problems = null;
     const colWidths = [];
     for (let i = 0, e = width * height; i < e; i++) map2[i] = 0;
-    for (let row = 0, pos = 0; row < height; row++) {
-      const rowNode = table2.child(row);
+    for (let row2 = 0, pos = 0; row2 < height; row2++) {
+      const rowNode = table2.child(row2);
       pos++;
       for (let i = 0; ; i++) {
         while (mapPos < map2.length && map2[mapPos] != 0) mapPos++;
@@ -20566,7 +20566,7 @@ img.ProseMirror-separator {
         const cellNode = rowNode.child(i);
         const { colspan, rowspan, colwidth } = cellNode.attrs;
         for (let h = 0; h < rowspan; h++) {
-          if (h + row >= height) {
+          if (h + row2 >= height) {
             (problems || (problems = [])).push({
               type: "overlong_rowspan",
               pos,
@@ -20579,7 +20579,7 @@ img.ProseMirror-separator {
             if (map2[start + w] == 0) map2[start + w] = pos;
             else (problems || (problems = [])).push({
               type: "collision",
-              row,
+              row: row2,
               pos,
               n: colspan - w
             });
@@ -20596,12 +20596,12 @@ img.ProseMirror-separator {
         mapPos += colspan;
         pos += cellNode.nodeSize;
       }
-      const expectedPos = (row + 1) * width;
+      const expectedPos = (row2 + 1) * width;
       let missing = 0;
       while (mapPos < expectedPos) if (map2[mapPos++] == 0) missing++;
       if (missing) (problems || (problems = [])).push({
         type: "missing",
-        row,
+        row: row2,
         n: missing
       });
       pos++;
@@ -20616,14 +20616,14 @@ img.ProseMirror-separator {
   function findWidth(table2) {
     let width = -1;
     let hasRowSpan = false;
-    for (let row = 0; row < table2.childCount; row++) {
-      const rowNode = table2.child(row);
+    for (let row2 = 0; row2 < table2.childCount; row2++) {
+      const rowNode = table2.child(row2);
       let rowWidth = 0;
-      if (hasRowSpan) for (let j = 0; j < row; j++) {
+      if (hasRowSpan) for (let j = 0; j < row2; j++) {
         const prevRow = table2.child(j);
         for (let i = 0; i < prevRow.childCount; i++) {
           const cell = prevRow.child(i);
-          if (j + cell.attrs.rowspan > row) rowWidth += cell.attrs.colspan;
+          if (j + cell.attrs.rowspan > row2) rowWidth += cell.attrs.colspan;
         }
       }
       for (let i = 0; i < rowNode.childCount; i++) {
@@ -20751,7 +20751,7 @@ img.ProseMirror-separator {
   }
   function columnIsHeader(map2, table2, col) {
     const headerCell = tableNodeTypes(table2.type.schema).header_cell;
-    for (let row = 0; row < map2.height; row++) if (table2.nodeAt(map2.map[col + row * map2.width]).type != headerCell) return false;
+    for (let row2 = 0; row2 < map2.height; row2++) if (table2.nodeAt(map2.map[col + row2 * map2.width]).type != headerCell) return false;
     return true;
   }
   var CellSelection = class CellSelection2 extends Selection {
@@ -20791,9 +20791,9 @@ img.ProseMirror-separator {
       const rect = map2.rectBetween(this.$anchorCell.pos - tableStart, this.$headCell.pos - tableStart);
       const seen = {};
       const rows = [];
-      for (let row = rect.top; row < rect.bottom; row++) {
+      for (let row2 = rect.top; row2 < rect.bottom; row2++) {
         const rowContent = [];
-        for (let index = row * map2.width + rect.left, col = rect.left; col < rect.right; col++, index++) {
+        for (let index = row2 * map2.width + rect.left, col = rect.left; col < rect.right; col++, index++) {
           const pos = map2.map[index];
           if (seen[pos]) continue;
           seen[pos] = true;
@@ -20821,7 +20821,7 @@ img.ProseMirror-separator {
           }
           rowContent.push(cell);
         }
-        rows.push(table2.child(row).copy(Fragment.from(rowContent)));
+        rows.push(table2.child(row2).copy(Fragment.from(rowContent)));
       }
       const fragment = this.isColSelection() && this.isRowSelection() ? table2 : rows;
       return new Slice(Fragment.from(fragment), 1, 1);
@@ -21054,12 +21054,12 @@ img.ProseMirror-separator {
       last = i;
     }
     for (let i = 0, pos = tablePos + 1; i < map2.height; i++) {
-      const row = table2.child(i);
-      const end = pos + row.nodeSize;
+      const row2 = table2.child(i);
+      const end = pos + row2.nodeSize;
       const add = mustAdd[i];
       if (add > 0) {
         let role = "cell";
-        if (row.firstChild) role = row.firstChild.type.spec.tableRole;
+        if (row2.firstChild) role = row2.firstChild.type.spec.tableRole;
         const nodes = [];
         for (let j = 0; j < add; j++) {
           const node = tableNodeTypes(state.schema)[role].createAndFill();
@@ -21088,16 +21088,16 @@ img.ProseMirror-separator {
   function addColumn(tr2, { map: map2, tableStart, table: table2 }, col) {
     let refColumn = col > 0 ? -1 : 0;
     if (columnIsHeader(map2, table2, col + refColumn)) refColumn = col == 0 || col == map2.width ? null : 0;
-    for (let row = 0; row < map2.height; row++) {
-      const index = row * map2.width + col;
+    for (let row2 = 0; row2 < map2.height; row2++) {
+      const index = row2 * map2.width + col;
       if (col > 0 && col < map2.width && map2.map[index - 1] == map2.map[index]) {
         const pos = map2.map[index];
         const cell = table2.nodeAt(pos);
         tr2.setNodeMarkup(tr2.mapping.map(tableStart + pos), null, addColSpan(cell.attrs, col - map2.colCount(pos)));
-        row += cell.attrs.rowspan - 1;
+        row2 += cell.attrs.rowspan - 1;
       } else {
         const type = refColumn == null ? tableNodeTypes(table2.type.schema).cell : table2.nodeAt(map2.map[index + refColumn]).type;
-        const pos = map2.positionAt(row, col, table2);
+        const pos = map2.positionAt(row2, col, table2);
         tr2.insert(tr2.mapping.map(tableStart + pos), type.createAndFill());
       }
     }
@@ -21121,8 +21121,8 @@ img.ProseMirror-separator {
   }
   function removeColumn(tr2, { map: map2, table: table2, tableStart }, col) {
     const mapStart = tr2.mapping.maps.length;
-    for (let row = 0; row < map2.height; ) {
-      const index = row * map2.width + col;
+    for (let row2 = 0; row2 < map2.height; ) {
+      const index = row2 * map2.width + col;
       const pos = map2.map[index];
       const cell = table2.nodeAt(pos);
       const attrs = cell.attrs;
@@ -21131,7 +21131,7 @@ img.ProseMirror-separator {
         const start = tr2.mapping.slice(mapStart).map(tableStart + pos);
         tr2.delete(start, start + cell.nodeSize);
       }
-      row += attrs.rowspan;
+      row2 += attrs.rowspan;
     }
   }
   function deleteColumn(state, dispatch) {
@@ -21152,19 +21152,19 @@ img.ProseMirror-separator {
     }
     return true;
   }
-  function rowIsHeader(map2, table2, row) {
+  function rowIsHeader(map2, table2, row2) {
     var _table$nodeAt;
     const headerCell = tableNodeTypes(table2.type.schema).header_cell;
-    for (let col = 0; col < map2.width; col++) if (((_table$nodeAt = table2.nodeAt(map2.map[col + row * map2.width])) === null || _table$nodeAt === void 0 ? void 0 : _table$nodeAt.type) != headerCell) return false;
+    for (let col = 0; col < map2.width; col++) if (((_table$nodeAt = table2.nodeAt(map2.map[col + row2 * map2.width])) === null || _table$nodeAt === void 0 ? void 0 : _table$nodeAt.type) != headerCell) return false;
     return true;
   }
-  function addRow(tr2, { map: map2, tableStart, table: table2 }, row) {
+  function addRow(tr2, { map: map2, tableStart, table: table2 }, row2) {
     let rowPos = tableStart;
-    for (let i = 0; i < row; i++) rowPos += table2.child(i).nodeSize;
+    for (let i = 0; i < row2; i++) rowPos += table2.child(i).nodeSize;
     const cells = [];
-    let refRow = row > 0 ? -1 : 0;
-    if (rowIsHeader(map2, table2, row + refRow)) refRow = row == 0 || row == map2.height ? null : 0;
-    for (let col = 0, index = map2.width * row; col < map2.width; col++, index++) if (row > 0 && row < map2.height && map2.map[index] == map2.map[index - map2.width]) {
+    let refRow = row2 > 0 ? -1 : 0;
+    if (rowIsHeader(map2, table2, row2 + refRow)) refRow = row2 == 0 || row2 == map2.height ? null : 0;
+    for (let col = 0, index = map2.width * row2; col < map2.width; col++, index++) if (row2 > 0 && row2 < map2.height && map2.map[index] == map2.map[index - map2.width]) {
       const pos = map2.map[index];
       const attrs = table2.nodeAt(pos).attrs;
       tr2.setNodeMarkup(tableStart + pos, null, {
@@ -21197,32 +21197,32 @@ img.ProseMirror-separator {
     }
     return true;
   }
-  function removeRow(tr2, { map: map2, table: table2, tableStart }, row) {
+  function removeRow(tr2, { map: map2, table: table2, tableStart }, row2) {
     let rowPos = 0;
-    for (let i = 0; i < row; i++) rowPos += table2.child(i).nodeSize;
-    const nextRow = rowPos + table2.child(row).nodeSize;
+    for (let i = 0; i < row2; i++) rowPos += table2.child(i).nodeSize;
+    const nextRow = rowPos + table2.child(row2).nodeSize;
     const mapFrom = tr2.mapping.maps.length;
     tr2.delete(rowPos + tableStart, nextRow + tableStart);
     const seen = /* @__PURE__ */ new Set();
-    for (let col = 0, index = row * map2.width; col < map2.width; col++, index++) {
+    for (let col = 0, index = row2 * map2.width; col < map2.width; col++, index++) {
       const pos = map2.map[index];
       if (seen.has(pos)) continue;
       seen.add(pos);
-      if (row > 0 && pos == map2.map[index - map2.width]) {
+      if (row2 > 0 && pos == map2.map[index - map2.width]) {
         const attrs = table2.nodeAt(pos).attrs;
         tr2.setNodeMarkup(tr2.mapping.slice(mapFrom).map(pos + tableStart), null, {
           ...attrs,
           rowspan: attrs.rowspan - 1
         });
         col += attrs.colspan - 1;
-      } else if (row < map2.height && pos == map2.map[index + map2.width]) {
+      } else if (row2 < map2.height && pos == map2.map[index + map2.width]) {
         const cell = table2.nodeAt(pos);
         const attrs = cell.attrs;
         const copy2 = cell.type.create({
           ...attrs,
           rowspan: cell.attrs.rowspan - 1
         }, cell.content);
-        const newPos = map2.positionAt(row + 1, col, table2);
+        const newPos = map2.positionAt(row2 + 1, col, table2);
         tr2.insert(tr2.mapping.slice(mapFrom).map(tableStart + newPos), copy2);
         col += attrs.colspan - 1;
       }
@@ -21275,8 +21275,8 @@ img.ProseMirror-separator {
       let content = Fragment.empty;
       let mergedPos;
       let mergedCell;
-      for (let row = rect.top; row < rect.bottom; row++) for (let col = rect.left; col < rect.right; col++) {
-        const cellPos = map2.map[row * map2.width + col];
+      for (let row2 = rect.top; row2 < rect.bottom; row2++) for (let col = rect.left; col < rect.right; col++) {
+        const cellPos = map2.map[row2 * map2.width + col];
         const cell = rect.table.nodeAt(cellPos);
         if (seen[cellPos] || !cell) continue;
         seen[cellPos] = true;
@@ -21345,14 +21345,14 @@ img.ProseMirror-separator {
           colwidth: colwidth && colwidth[i] ? [colwidth[i]] : null
         } : baseAttrs);
         let lastCell;
-        for (let row = rect.top; row < rect.bottom; row++) {
-          let pos = rect.map.positionAt(row, rect.left, rect.table);
-          if (row == rect.top) pos += cellNode.nodeSize;
+        for (let row2 = rect.top; row2 < rect.bottom; row2++) {
+          let pos = rect.map.positionAt(row2, rect.left, rect.table);
+          if (row2 == rect.top) pos += cellNode.nodeSize;
           for (let col = rect.left, i = 0; col < rect.right; col++, i++) {
-            if (col == rect.left && row == rect.top) continue;
+            if (col == rect.left && row2 == rect.top) continue;
             tr2.insert(lastCell = tr2.mapping.map(pos + rect.tableStart, 1), getCellType({
               node: cellNode,
-              row,
+              row: row2,
               col
             }).createAndFill(attrs[i]));
           }
@@ -21468,8 +21468,8 @@ img.ProseMirror-separator {
     if (dir < 0) {
       const before = $cell.nodeBefore;
       if (before) return $cell.pos - before.nodeSize;
-      for (let row = $cell.index(-1) - 1, rowEnd = $cell.before(); row >= 0; row--) {
-        const rowNode = $cell.node(-1).child(row);
+      for (let row2 = $cell.index(-1) - 1, rowEnd = $cell.before(); row2 >= 0; row2--) {
+        const rowNode = $cell.node(-1).child(row2);
         const lastChild = rowNode.lastChild;
         if (lastChild) return rowEnd - 1 - lastChild.nodeSize;
         rowEnd -= rowNode.nodeSize;
@@ -21477,8 +21477,8 @@ img.ProseMirror-separator {
     } else {
       if ($cell.index() < $cell.parent.childCount - 1) return $cell.pos + $cell.nodeAfter.nodeSize;
       const table2 = $cell.node(-1);
-      for (let row = $cell.indexAfter(-1), rowStart = $cell.after(); row < table2.childCount; row++) {
-        const rowNode = table2.child(row);
+      for (let row2 = $cell.indexAfter(-1), rowStart = $cell.after(); row2 < table2.childCount; row2++) {
+        const rowNode = table2.child(row2);
         if (rowNode.childCount) return rowStart + 1;
         rowStart += rowNode.nodeSize;
       }
@@ -21543,9 +21543,9 @@ img.ProseMirror-separator {
   function ensureRectangular(schema, rows) {
     const widths = [];
     for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
-      for (let j = row.childCount - 1; j >= 0; j--) {
-        const { rowspan, colspan } = row.child(j).attrs;
+      const row2 = rows[i];
+      for (let j = row2.childCount - 1; j >= 0; j--) {
+        const { rowspan, colspan } = row2.child(j).attrs;
         for (let r = i; r < i + rowspan; r++) widths[r] = (widths[r] || 0) + colspan;
       }
     }
@@ -21574,14 +21574,14 @@ img.ProseMirror-separator {
     if (width != newWidth) {
       const added = [];
       const newRows = [];
-      for (let row = 0; row < rows.length; row++) {
-        const frag = rows[row], cells = [];
-        for (let col = added[row] || 0, i = 0; col < newWidth; i++) {
+      for (let row2 = 0; row2 < rows.length; row2++) {
+        const frag = rows[row2], cells = [];
+        for (let col = added[row2] || 0, i = 0; col < newWidth; i++) {
           let cell = frag.child(i % frag.childCount);
           if (col + cell.attrs.colspan > newWidth) cell = cell.type.createChecked(removeColSpan(cell.attrs, cell.attrs.colspan, col + cell.attrs.colspan - newWidth), cell.content);
           cells.push(cell);
           col += cell.attrs.colspan;
-          for (let j = 1; j < cell.attrs.rowspan; j++) added[row + j] = (added[row + j] || 0) + cell.attrs.colspan;
+          for (let j = 1; j < cell.attrs.rowspan; j++) added[row2 + j] = (added[row2 + j] || 0) + cell.attrs.colspan;
         }
         newRows.push(Fragment.from(cells));
       }
@@ -21590,11 +21590,11 @@ img.ProseMirror-separator {
     }
     if (height != newHeight) {
       const newRows = [];
-      for (let row = 0, i = 0; row < newHeight; row++, i++) {
+      for (let row2 = 0, i = 0; row2 < newHeight; row2++, i++) {
         const cells = [], source = rows[i % height];
         for (let j = 0; j < source.childCount; j++) {
           let cell = source.child(j);
-          if (row + cell.attrs.rowspan > newHeight) cell = cell.type.create({
+          if (row2 + cell.attrs.rowspan > newHeight) cell = cell.type.create({
             ...cell.attrs,
             rowspan: Math.max(1, newHeight - cell.attrs.rowspan)
           }, cell.content);
@@ -21616,8 +21616,8 @@ img.ProseMirror-separator {
     const types = tableNodeTypes(schema);
     let empty2;
     let emptyHead;
-    if (width > map2.width) for (let row = 0, rowEnd = 0; row < map2.height; row++) {
-      const rowNode = table2.child(row);
+    if (width > map2.width) for (let row2 = 0, rowEnd = 0; row2 < map2.height; row2++) {
+      const rowNode = table2.child(row2);
       rowEnd += rowNode.nodeSize;
       const cells = [];
       let add;
@@ -21663,8 +21663,8 @@ img.ProseMirror-separator {
   function isolateVertical(tr2, map2, table2, start, top, bottom, left, mapFrom) {
     if (left == 0 || left == map2.width) return false;
     let found2 = false;
-    for (let row = top; row < bottom; row++) {
-      const index = row * map2.width + left, pos = map2.map[index];
+    for (let row2 = top; row2 < bottom; row2++) {
+      const index = row2 * map2.width + left, pos = map2.map[index];
       if (map2.map[index - 1] == pos) {
         found2 = true;
         const cell = table2.nodeAt(pos);
@@ -21672,7 +21672,7 @@ img.ProseMirror-separator {
         const updatePos = tr2.mapping.slice(mapFrom).map(pos + start);
         tr2.setNodeMarkup(updatePos, null, removeColSpan(cell.attrs, left - cellLeft, cell.attrs.colspan - (left - cellLeft)));
         tr2.insert(updatePos + cell.nodeSize, cell.type.createAndFill(removeColSpan(cell.attrs, 0, left - cellLeft)));
-        row += cell.attrs.rowspan - 1;
+        row2 += cell.attrs.rowspan - 1;
       }
     }
     return found2;
@@ -21696,9 +21696,9 @@ img.ProseMirror-separator {
     if (isolateHorizontal(tr2, map2, table2, tableStart, left, right, bottom, mapFrom)) recomp();
     if (isolateVertical(tr2, map2, table2, tableStart, top, bottom, left, mapFrom)) recomp();
     if (isolateVertical(tr2, map2, table2, tableStart, top, bottom, right, mapFrom)) recomp();
-    for (let row = top; row < bottom; row++) {
-      const from2 = map2.positionAt(row, left, table2), to = map2.positionAt(row, right, table2);
-      tr2.replace(tr2.mapping.slice(mapFrom).map(from2 + tableStart), tr2.mapping.slice(mapFrom).map(to + tableStart), new Slice(cells.rows[row - top], 0, 0));
+    for (let row2 = top; row2 < bottom; row2++) {
+      const from2 = map2.positionAt(row2, left, table2), to = map2.positionAt(row2, right, table2);
+      tr2.replace(tr2.mapping.slice(mapFrom).map(from2 + tableStart), tr2.mapping.slice(mapFrom).map(to + tableStart), new Slice(cells.rows[row2 - top], 0, 0));
     }
     recomp();
     tr2.setSelection(new CellSelection(tr2.doc.resolve(tableStart + map2.positionAt(top, left, table2)), tr2.doc.resolve(tableStart + map2.positionAt(bottom - 1, right - 1, table2))));
@@ -21887,10 +21887,10 @@ img.ProseMirror-separator {
     let totalWidth = 0;
     let fixedWidth = true;
     let nextDOM = colgroup.firstChild;
-    const row = node.firstChild;
-    if (!row) return;
-    for (let i = 0, col = 0; i < row.childCount; i++) {
-      const { colspan, colwidth } = row.child(i).attrs;
+    const row2 = node.firstChild;
+    if (!row2) return;
+    for (let i = 0, col = 0; i < row2.childCount; i++) {
+      const { colspan, colwidth } = row2.child(i).attrs;
       for (let j = 0; j < colspan; j++, col++) {
         const hasWidth = overrideCol == col ? overrideValue : colwidth && colwidth[j];
         const cssWidth = hasWidth ? hasWidth + "px" : "";
@@ -22090,9 +22090,9 @@ img.ProseMirror-separator {
     const table2 = $cell.node(-1), map2 = TableMap.get(table2), start = $cell.start(-1);
     const col = map2.colCount($cell.pos - start) + $cell.nodeAfter.attrs.colspan - 1;
     const tr2 = view.state.tr;
-    for (let row = 0; row < map2.height; row++) {
-      const mapIndex = row * map2.width + col;
-      if (row && map2.map[mapIndex] == map2.map[mapIndex - map2.width]) continue;
+    for (let row2 = 0; row2 < map2.height; row2++) {
+      const mapIndex = row2 * map2.width + col;
+      if (row2 && map2.map[mapIndex] == map2.map[mapIndex - map2.width]) continue;
       const pos = map2.map[mapIndex];
       const attrs = table2.nodeAt(pos).attrs;
       const index = attrs.colspan == 1 ? 0 : col - map2.colCount(pos);
@@ -22126,9 +22126,9 @@ img.ProseMirror-separator {
     const map2 = TableMap.get(table2);
     const start = $cell.start(-1);
     const col = map2.colCount($cell.pos - start) + $cell.nodeAfter.attrs.colspan - 1;
-    for (let row = 0; row < map2.height; row++) {
-      const index = col + row * map2.width;
-      if ((col == map2.width - 1 || map2.map[index] != map2.map[index + 1]) && (row == 0 || map2.map[index] != map2.map[index - map2.width])) {
+    for (let row2 = 0; row2 < map2.height; row2++) {
+      const index = col + row2 * map2.width;
+      if ((col == map2.width - 1 || map2.map[index] != map2.map[index + 1]) && (row2 == 0 || map2.map[index] != map2.map[index - map2.width])) {
         var _columnResizingPlugin;
         const cellPos = map2.map[index];
         const pos = start + cellPos + table2.nodeAt(cellPos).nodeSize - 1;
@@ -22183,10 +22183,10 @@ img.ProseMirror-separator {
     let totalWidth = 0;
     let fixedWidth = true;
     let nextDOM = colgroup.firstChild;
-    const row = node.firstChild;
-    if (row !== null) {
-      for (let i = 0, col = 0; i < row.childCount; i += 1) {
-        const { colspan, colwidth } = row.child(i).attrs;
+    const row2 = node.firstChild;
+    if (row2 !== null) {
+      for (let i = 0, col = 0; i < row2.childCount; i += 1) {
+        const { colspan, colwidth } = row2.child(i).attrs;
         for (let j = 0; j < colspan; j += 1, col += 1) {
           const hasWidth = overrideCol === col ? overrideValue : colwidth && colwidth[j];
           const cssWidth = hasWidth ? `${hasWidth}px` : "";
@@ -22249,12 +22249,12 @@ img.ProseMirror-separator {
     let totalWidth = 0;
     let fixedWidth = true;
     const cols = [];
-    const row = node.firstChild;
-    if (!row) {
+    const row2 = node.firstChild;
+    if (!row2) {
       return {};
     }
-    for (let i = 0, col = 0; i < row.childCount; i += 1) {
-      const { colspan, colwidth } = row.child(i).attrs;
+    for (let i = 0, col = 0; i < row2.childCount; i += 1) {
+      const { colspan, colwidth } = row2.child(i).attrs;
       for (let j = 0; j < colspan; j += 1, col += 1) {
         const hasWidth = overrideCol === col ? overrideValue : colwidth && colwidth[j];
         totalWidth += hasWidth || cellMinWidth;
@@ -22918,8 +22918,8 @@ img.ProseMirror-separator {
     const rows = Array.from(el2.querySelectorAll("tr"));
     if (!rows.length) return "";
     const lines = [];
-    rows.forEach((row, ri) => {
-      const cells = Array.from(row.children).filter((c) => c.tagName === "TH" || c.tagName === "TD");
+    rows.forEach((row2, ri) => {
+      const cells = Array.from(row2.children).filter((c) => c.tagName === "TH" || c.tagName === "TD");
       const texts = cells.map((c) => inline(c).trim().replace(/\|/g, "\\|"));
       lines.push("| " + texts.join(" | ") + " |");
       if (ri === 0) lines.push("| " + texts.map(() => "---").join(" | ") + " |");
@@ -23045,10 +23045,169 @@ img.ProseMirror-separator {
     };
   }
 
+  // ts/user-card.ts
+  var SHOW_DELAY = 220;
+  var HIDE_DELAY = 160;
+  var cache = /* @__PURE__ */ new Map();
+  var pending = /* @__PURE__ */ new Map();
+  var card = null;
+  var cardUserId = 0;
+  var showTimer;
+  var hideTimer;
+  function systemRoleLabel(role) {
+    switch (role) {
+      case "system_admin":
+        return "\u7CFB\u7EDF\u7BA1\u7406\u5458";
+      case "admin":
+        return "\u7BA1\u7406\u5458";
+      default:
+        return "\u666E\u901A\u7528\u6237";
+    }
+  }
+  function projectRoleLabel(role) {
+    switch (role) {
+      case "owner":
+        return "\u9879\u76EE\u6240\u6709\u8005";
+      case "admin":
+        return "\u9879\u76EE\u7BA1\u7406\u5458";
+      case "member":
+        return "\u9879\u76EE\u6210\u5458";
+      case "viewer":
+        return "\u89C2\u5BDF\u8005";
+      default:
+        return "\u975E\u9879\u76EE\u6210\u5458";
+    }
+  }
+  function projectKey() {
+    return document.body.dataset.projectKey || void 0;
+  }
+  async function loadUser(id) {
+    const hit = cache.get(id);
+    if (hit) return hit;
+    const inflight = pending.get(id);
+    if (inflight) return inflight;
+    const key = projectKey();
+    const url = key ? `/users/${id}?project=${encodeURIComponent(key)}` : `/users/${id}`;
+    const p = api(url).then((u) => {
+      cache.set(id, u);
+      pending.delete(id);
+      return u;
+    }).catch(() => {
+      pending.delete(id);
+      return null;
+    });
+    pending.set(id, p);
+    return p;
+  }
+  function row(label, value) {
+    return el("div", { class: "uc-row" }, [
+      el("span", { class: "uc-label", text: label }),
+      el("span", { class: "uc-value", text: value })
+    ]);
+  }
+  function buildCard(u) {
+    const box = el("div", { class: "user-card" });
+    const head = el("div", { class: "uc-head" }, [
+      avatar(
+        { id: u.id, avatarPath: u.avatarPath, displayName: u.displayName, username: u.username },
+        "lg"
+      ),
+      el("div", { class: "uc-head-main" }, [
+        el("div", { class: "uc-name", text: u.displayName || u.username }),
+        el("div", { class: "uc-username", text: "@" + u.username })
+      ])
+    ]);
+    const badges = el("div", { class: "uc-badges" }, [
+      el("span", { class: "uc-badge", text: systemRoleLabel(u.role) }),
+      el("span", {
+        class: "uc-badge" + (u.projectRole ? " uc-badge-project" : ""),
+        text: projectRoleLabel(u.projectRole)
+      })
+    ]);
+    const rows = el("div", { class: "uc-rows" }, [
+      row("\u52A0\u5165\u9879\u76EE", u.projectJoinedAt ? fmtDate(u.projectJoinedAt) : "\u2014"),
+      row("\u6CE8\u518C\u65F6\u95F4", fmtDate(u.createdAt))
+    ]);
+    box.append(head, badges, rows);
+    box.addEventListener("mouseenter", () => {
+      if (hideTimer) window.clearTimeout(hideTimer);
+    });
+    box.addEventListener("mouseleave", () => scheduleHide());
+    return box;
+  }
+  function place(anchor, node) {
+    const r = anchor.getBoundingClientRect();
+    const width = node.offsetWidth || 300;
+    const height = node.offsetHeight || 190;
+    let left = r.left;
+    if (left + width > window.innerWidth - 12) left = window.innerWidth - width - 12;
+    left = Math.max(12, left);
+    let top = r.bottom + 8;
+    if (top + height > window.innerHeight - 12) {
+      top = r.top - height - 8;
+      if (top < 12) top = 12;
+    }
+    node.style.left = `${Math.round(left)}px`;
+    node.style.top = `${Math.round(top)}px`;
+  }
+  function scheduleHide() {
+    if (hideTimer) window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => hideUserCard(), HIDE_DELAY);
+  }
+  function hideUserCard() {
+    if (showTimer) {
+      window.clearTimeout(showTimer);
+      showTimer = void 0;
+    }
+    if (hideTimer) {
+      window.clearTimeout(hideTimer);
+      hideTimer = void 0;
+    }
+    card?.remove();
+    card = null;
+    cardUserId = 0;
+  }
+  async function show(anchor, userId) {
+    if (card && cardUserId === userId) {
+      place(anchor, card);
+      return;
+    }
+    const u = await loadUser(userId);
+    if (!u) return;
+    hideUserCard();
+    cardUserId = userId;
+    card = buildCard(u);
+    document.body.append(card);
+    place(anchor, card);
+    requestAnimationFrame(() => {
+      if (card) place(anchor, card);
+    });
+  }
+  function attachUserCard(anchor, userId) {
+    if (!userId) return;
+    anchor.addEventListener("mouseenter", () => {
+      if (hideTimer) window.clearTimeout(hideTimer);
+      if (showTimer) window.clearTimeout(showTimer);
+      showTimer = window.setTimeout(() => {
+        showTimer = void 0;
+        void show(anchor, userId);
+      }, SHOW_DELAY);
+    });
+    anchor.addEventListener("mouseleave", () => {
+      if (showTimer) {
+        window.clearTimeout(showTimer);
+        showTimer = void 0;
+      }
+      scheduleHide();
+    });
+  }
+  window.addEventListener("scroll", () => hideUserCard(), true);
+  document.addEventListener("mousedown", () => hideUserCard());
+
   // ts/card-modal.ts
   var currentCardId = null;
   var detail = null;
-  var projectKey = "";
+  var projectKey2 = "";
   var labels = [];
   var members = [];
   var milestones = [];
@@ -23112,13 +23271,13 @@ img.ProseMirror-separator {
       currentUserId = 0;
     }
     const idx = (d.number || "").lastIndexOf("-");
-    projectKey = idx > 0 ? d.number.slice(0, idx) : "";
-    if (!projectKey) return;
+    projectKey2 = idx > 0 ? d.number.slice(0, idx) : "";
+    if (!projectKey2) return;
     const [ls, ms, vs, mb] = await Promise.all([
-      api(`/projects/${projectKey}/labels`).catch(() => []),
-      api(`/projects/${projectKey}/milestones`).catch(() => []),
-      api(`/projects/${projectKey}/releases`).catch(() => []),
-      api(`/projects/${projectKey}/members`).catch(() => [])
+      api(`/projects/${projectKey2}/labels`).catch(() => []),
+      api(`/projects/${projectKey2}/milestones`).catch(() => []),
+      api(`/projects/${projectKey2}/releases`).catch(() => []),
+      api(`/projects/${projectKey2}/members`).catch(() => [])
     ]);
     labels = ls;
     milestones = ms;
@@ -23241,7 +23400,7 @@ img.ProseMirror-separator {
     const labelWrap = el("div", { class: "label-picker" });
     const picked = new Set(d.labels.map((l) => l.id));
     for (const l of labels) {
-      const row = el("label", { class: "check-row check-row-sm" });
+      const row2 = el("label", { class: "check-row check-row-sm" });
       const cb = el("input", { type: "checkbox" });
       cb.checked = picked.has(l.id);
       const dot = el("span", { class: "label-dot", style: `background:${l.color}` });
@@ -23250,8 +23409,8 @@ img.ProseMirror-separator {
         else picked.delete(l.id);
         void setLabels(Array.from(picked));
       });
-      row.append(cb, dot, el("span", { text: l.name }));
-      labelWrap.append(row);
+      row2.append(cb, dot, el("span", { text: l.name }));
+      labelWrap.append(row2);
     }
     const newLabelBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "+ \u65B0\u5EFA\u6807\u7B7E" });
     newLabelBtn.addEventListener("click", async () => {
@@ -23260,7 +23419,7 @@ img.ProseMirror-separator {
       const colors = ["#EF4444", "#F97316", "#EAB308", "#22C55E", "#06B6D4", "#3B82F6", "#8B5CF6", "#EC4899"];
       const color = colors[Math.floor(Math.random() * colors.length)];
       try {
-        const r = await api(`/projects/${projectKey}/labels`, { method: "POST", body: { name, color } });
+        const r = await api(`/projects/${projectKey2}/labels`, { method: "POST", body: { name, color } });
         labels.push({ id: r.id, name, color });
         picked.add(r.id);
         await setLabels(Array.from(picked));
@@ -23363,18 +23522,18 @@ img.ProseMirror-separator {
       clEl.append(clHead);
       const items = el("div", { class: "checklist-items" });
       for (const item of cl.items) {
-        const row = el("label", { class: "checklist-item" + (item.done ? " done" : "") });
+        const row2 = el("label", { class: "checklist-item" + (item.done ? " done" : "") });
         const cb = el("input", { type: "checkbox" });
         cb.checked = item.done;
         cb.addEventListener("change", async () => {
-          row.classList.toggle("done", cb.checked);
+          row2.classList.toggle("done", cb.checked);
           try {
             await api(`/checklist-items/${item.id}`, { method: "PATCH", body: { done: cb.checked } });
             notifyCardChanged();
             await refreshOpenCard();
           } catch (e) {
             cb.checked = !cb.checked;
-            row.classList.toggle("done", cb.checked);
+            row2.classList.toggle("done", cb.checked);
             toast(errMsg(e), "error");
           }
         });
@@ -23389,8 +23548,8 @@ img.ProseMirror-separator {
             toast(errMsg(e), "error");
           }
         });
-        row.append(cb, label, del2);
-        items.append(row);
+        row2.append(cb, label, del2);
+        items.append(row2);
       }
       clEl.append(items);
       clEl.append(buildAddChecklistItem(cl.id));
@@ -23495,6 +23654,7 @@ img.ProseMirror-separator {
     const a = el("a", { class: "user-link comment-author", href: `/users/${c.userId}` });
     a.append(avatar({ id: c.userId, avatarPath: c.avatarPath, displayName: c.displayName, username: c.username }, size));
     a.append(el("span", { class: "comment-name", text: (c.displayName || c.username || "?").trim() }));
+    attachUserCard(a, c.userId);
     return a;
   }
   function commentMeta(c, onReply, onDeleted) {
@@ -23596,21 +23756,21 @@ img.ProseMirror-separator {
       });
     }
     function buildReplyRow(r) {
-      const row = el("div", { class: "reply-item" });
+      const row2 = el("div", { class: "reply-item" });
       const head = el("div", { class: "comment-head" });
       head.append(commentAuthor(r, "sm"));
       if (r.replyToUserId) {
         const name = (r.replyToName || "").trim();
         head.append(el("span", { class: "reply-to", text: name ? `\u56DE\u590D @${name}` : "\u56DE\u590D" }));
       }
-      row.append(head);
+      row2.append(head);
       const body = el("div", { class: "comment-body markdown-body" });
       body.innerHTML = r.contentHtml;
-      row.append(body);
+      row2.append(body);
       const box = el("div", { class: "comment-reply-box" });
-      row.append(commentMeta(r, () => openReplyEditor(box, r, refresh), () => void refresh()));
-      row.append(box);
-      return row;
+      row2.append(commentMeta(r, () => openReplyEditor(box, r, refresh), () => void refresh()));
+      row2.append(box);
+      return row2;
     }
     function renderItems(items) {
       listEl.replaceChildren();
@@ -23687,7 +23847,7 @@ img.ProseMirror-separator {
     sec.append(el("h4", { class: "cd-section-title", text: `\u9644\u4EF6\uFF08${d.attachments.length}\uFF09` }));
     const list2 = el("div", { class: "attach-list" });
     for (const a of d.attachments) {
-      const row = el("div", { class: "attach-row" });
+      const row2 = el("div", { class: "attach-row" });
       const name = el("a", {
         class: "attach-name",
         href: `/api/attachments/${a.id}/download${isPreviewable(a.mimeType, a.fileName) ? "?inline=1" : ""}`,
@@ -23713,8 +23873,8 @@ img.ProseMirror-separator {
           toast(errMsg(e), "error");
         }
       });
-      row.append(name, dl, el("span", { class: "muted", text: fmtSize(a.fileSize) }), el("span", { class: "muted", text: a.uploaderName + " \xB7 " + timeAgo(a.createdAt) }), del2);
-      list2.append(row);
+      row2.append(name, dl, el("span", { class: "muted", text: fmtSize(a.fileSize) }), el("span", { class: "muted", text: a.uploaderName + " \xB7 " + timeAgo(a.createdAt) }), del2);
+      list2.append(row2);
     }
     sec.append(list2);
     const up = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "+ \u4E0A\u4F20\u9644\u4EF6" });
@@ -23746,12 +23906,12 @@ img.ProseMirror-separator {
       list2.append(el("p", { class: "muted", text: "\u6682\u65E0\u5173\u8054\u63D0\u4EA4\uFF08\u53EF\u901A\u8FC7 GitLab \u540C\u6B65\u5173\u8054\uFF09" }));
     }
     for (const g of d.gitCommits) {
-      const row = el("div", { class: "git-row" });
+      const row2 = el("div", { class: "git-row" });
       const sha = el("a", { class: "git-sha", href: g.commitUrl || "#", target: "_blank", rel: "noopener", text: g.shortSha });
-      row.append(sha, el("span", { class: "git-msg", text: g.message }));
-      row.append(el("span", { class: "muted", text: g.authorName + " \xB7 " + (g.committedAt ? timeAgo(g.committedAt) : "") }));
-      if (g.mrUrl) row.append(el("a", { class: "git-mr", href: g.mrUrl, target: "_blank", rel: "noopener", text: "MR" }));
-      list2.append(row);
+      row2.append(sha, el("span", { class: "git-msg", text: g.message }));
+      row2.append(el("span", { class: "muted", text: g.authorName + " \xB7 " + (g.committedAt ? timeAgo(g.committedAt) : "") }));
+      if (g.mrUrl) row2.append(el("a", { class: "git-mr", href: g.mrUrl, target: "_blank", rel: "noopener", text: "MR" }));
+      list2.append(row2);
     }
     sec.append(list2);
     return sec;
@@ -23770,14 +23930,14 @@ img.ProseMirror-separator {
     const list2 = el("div", { class: "activity-list" });
     if (!d.activities.length) list2.append(el("p", { class: "muted", text: "\u6682\u65E0\u6D3B\u52A8\u8BB0\u5F55" }));
     for (const a of d.activities) {
-      const row = el("div", { class: "activity-row" });
-      row.append(avatar({ id: a.userId ?? void 0, avatarPath: a.avatarPath, displayName: a.displayName, username: a.username }, "xs"));
+      const row2 = el("div", { class: "activity-row" });
+      row2.append(avatar({ id: a.userId ?? void 0, avatarPath: a.avatarPath, displayName: a.displayName, username: a.username }, "xs"));
       const who = a.displayName || a.username || "\u7CFB\u7EDF";
       const verb = ACTION_LABELS[a.action] || a.action;
       const whoEl = a.userId != null ? el("a", { class: "activity-who user-link", href: `/users/${a.userId}`, text: who }) : el("span", { class: "activity-who", text: who });
-      row.append(whoEl, el("span", { class: "activity-detail", text: `${verb} ${a.detail || ""}`.trim() }));
-      row.append(el("span", { class: "muted", text: timeAgo(a.createdAt) }));
-      list2.append(row);
+      row2.append(whoEl, el("span", { class: "activity-detail", text: `${verb} ${a.detail || ""}`.trim() }));
+      row2.append(el("span", { class: "muted", text: timeAgo(a.createdAt) }));
+      list2.append(row2);
     }
     sec.append(list2);
     return sec;
@@ -23956,19 +24116,19 @@ img.ProseMirror-separator {
     let loading = false;
     let done = false;
     function renderItem(n) {
-      const row = el("div", { class: "notif-row" + (n.read ? "" : " unread") });
+      const row2 = el("div", { class: "notif-row" + (n.read ? "" : " unread") });
       const dot = el("span", { class: "notif-dot" });
       const main = el("div", { class: "notif-main" });
       main.append(el("div", { class: "notif-title", text: n.title }));
       if (n.body) main.append(el("div", { class: "muted notif-body", text: n.body }));
       main.append(el("div", { class: "muted", text: timeAgo(n.createdAt) }));
-      row.append(dot, main);
-      row.addEventListener("click", async () => {
+      row2.append(dot, main);
+      row2.addEventListener("click", async () => {
         if (!n.read) {
           try {
             await api(`/notifications/${n.id}/read`, { method: "POST" });
             n.read = true;
-            row.classList.remove("unread");
+            row2.classList.remove("unread");
             void refreshUnread();
           } catch {
           }
@@ -23981,7 +24141,7 @@ img.ProseMirror-separator {
           location.href = n.link;
         }
       });
-      return row;
+      return row2;
     }
     async function loadMore() {
       if (loading || done) return;
@@ -24040,9 +24200,9 @@ img.ProseMirror-separator {
     ];
     const body = el("div", { class: "help-list" });
     for (const [k, d] of rows) {
-      const row = el("div", { class: "help-row" });
-      row.append(el("code", { class: "kbd", text: k }), el("span", { text: d }));
-      body.append(row);
+      const row2 = el("div", { class: "help-row" });
+      row2.append(el("code", { class: "kbd", text: k }), el("span", { text: d }));
+      body.append(row2);
     }
     openModal({ title: "\u952E\u76D8\u5FEB\u6377\u952E", body });
   }
@@ -24331,25 +24491,25 @@ img.ProseMirror-separator {
     }
     box.innerHTML = "";
     for (const t of tasks) {
-      const row = el("div", { class: "task-row" });
+      const row2 = el("div", { class: "task-row" });
       const icon = el("span", { class: "project-icon project-icon-sm", style: "background:#3B82F6", text: initialsOf(t.projectKey) });
-      row.append(icon);
+      row2.append(icon);
       const main = el("div", { class: "task-main" });
       main.append(el("span", { class: "task-title", text: t.title }));
       main.append(el("span", { class: "muted task-sub", text: `${t.number} \xB7 ${t.projectName}${t.columnName ? " \xB7 " + t.columnName : ""}` }));
-      row.append(main);
-      row.append(priorityBadge(t.priority));
-      if (t.dueDate) row.append(el("span", { class: "card-due" + (t.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) ? " overdue" : ""), text: fmtDate(t.dueDate) }));
-      row.append(el("span", { class: "muted", text: timeAgo(t.updatedAt) }));
-      row.addEventListener("click", () => void openCardDetail(t.id));
-      box.append(row);
+      row2.append(main);
+      row2.append(priorityBadge(t.priority));
+      if (t.dueDate) row2.append(el("span", { class: "card-due" + (t.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) ? " overdue" : ""), text: fmtDate(t.dueDate) }));
+      row2.append(el("span", { class: "muted", text: timeAgo(t.updatedAt) }));
+      row2.addEventListener("click", () => void openCardDetail(t.id));
+      box.append(row2);
     }
   }
 
   // ts/board.ts
   var boardEl = qs("#board");
   var boardId = Number(boardEl?.dataset.boardId || 0);
-  var projectKey2 = boardEl?.dataset.projectKey || "";
+  var projectKey3 = boardEl?.dataset.projectKey || "";
   var COLUMN_COLORS = ["#3B82F6", "#EF4444", "#F97316", "#EAB308", "#22C55E", "#06B6D4", "#8B5CF6", "#EC4899"];
   var data = null;
   var filterQ = "";
@@ -24364,14 +24524,14 @@ img.ProseMirror-separator {
     if (!boardEl || !boardId) return;
     qs("#board-select")?.addEventListener("change", (e) => {
       const v = e.target.value;
-      if (v) location.href = `/p/${projectKey2}/board/${v}`;
+      if (v) location.href = `/p/${projectKey3}/board/${v}`;
     });
     qs("#btn-new-board")?.addEventListener("click", async () => {
       const name = await promptDialog("\u65B0\u5EFA\u770B\u677F", "\u770B\u677F\u540D\u79F0");
       if (!name) return;
       try {
-        const b = await api(`/projects/${projectKey2}/boards`, { method: "POST", body: { name } });
-        location.href = `/p/${projectKey2}/board/${b.id}`;
+        const b = await api(`/projects/${projectKey3}/boards`, { method: "POST", body: { name } });
+        location.href = `/p/${projectKey3}/board/${b.id}`;
       } catch (e) {
         toast(errMsg(e), "error");
       }
@@ -24506,9 +24666,9 @@ img.ProseMirror-separator {
     nameSpan.addEventListener("click", () => startColumnRename(head, nameSpan, col));
     setupColumnDrag(head, col);
     const body = el("div", { class: "col-cards", "data-col-body": String(col.id) });
-    for (const card of cards) {
-      const node = buildCard(card, col.isDone);
-      if (!matchFilters(card)) node.classList.add("filtered-out");
+    for (const card2 of cards) {
+      const node = buildCard2(card2, col.isDone);
+      if (!matchFilters(card2)) node.classList.add("filtered-out");
       body.append(node);
     }
     setupDropZone(body, col.id);
@@ -24637,38 +24797,38 @@ img.ProseMirror-separator {
       toast(errMsg(e), "error");
     }
   }
-  function buildCard(card, doneColumn = false) {
-    const node = el("div", { class: "card", draggable: "true", "data-card": String(card.id) });
-    const cardLabels = data.labels.filter((l) => card.labelIds.includes(l.id));
-    if (card.coverUrl) {
+  function buildCard2(card2, doneColumn = false) {
+    const node = el("div", { class: "card", draggable: "true", "data-card": String(card2.id) });
+    const cardLabels = data.labels.filter((l) => card2.labelIds.includes(l.id));
+    if (card2.coverUrl) {
       const cover = el("div", { class: "card-cover" });
       const img = el("img", { class: "card-cover-img", alt: "", loading: "lazy" });
-      img.src = card.coverUrl;
+      img.src = card2.coverUrl;
       cover.append(img);
       node.append(cover);
     }
     const top = el("div", { class: "card-top" });
-    top.append(el("span", { class: "card-no muted", text: card.number }), priorityBadge(card.priority));
-    const title = el("div", { class: "card-title", text: card.title });
+    top.append(el("span", { class: "card-no muted", text: card2.number }), priorityBadge(card2.priority));
+    const title = el("div", { class: "card-title", text: card2.title });
     const chips = el("div", { class: "card-chips" });
-    if (card.milestoneName) chips.append(el("span", { class: "chip chip-milestone", text: "\u25C6 " + card.milestoneName }));
-    if (card.versionName) chips.append(el("span", { class: "chip chip-version", text: "\u{1F3F7} " + card.versionName }));
+    if (card2.milestoneName) chips.append(el("span", { class: "chip chip-milestone", text: "\u25C6 " + card2.milestoneName }));
+    if (card2.versionName) chips.append(el("span", { class: "chip chip-version", text: "\u{1F3F7} " + card2.versionName }));
     const meta = el("div", { class: "card-meta" });
     const left = el("div", { class: "card-labels" });
     for (const l of cardLabels) {
       left.append(el("span", { class: "tag", style: `background:${hexToRgba(l.color, 0.16)};color:${l.color}`, text: l.name }));
     }
     const right = el("div", { class: "card-meta-right" });
-    if (card.checklistTotal > 0) {
-      right.append(el("span", { class: "muted card-checklist", text: `\u2611 ${card.checklistDone}/${card.checklistTotal}` }));
+    if (card2.checklistTotal > 0) {
+      right.append(el("span", { class: "muted card-checklist", text: `\u2611 ${card2.checklistDone}/${card2.checklistTotal}` }));
     }
-    if (card.dueDate) {
-      const overdue = !doneColumn && card.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-      right.append(el("span", { class: "card-due" + (overdue ? " overdue" : ""), text: fmtDate(card.dueDate) }));
+    if (card2.dueDate) {
+      const overdue = !doneColumn && card2.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      right.append(el("span", { class: "card-due" + (overdue ? " overdue" : ""), text: fmtDate(card2.dueDate) }));
     }
-    if (card.assignee) {
-      const assigneeLink = el("a", { class: "card-assignee", href: `/users/${card.assignee.id}`, title: card.assignee.displayName || card.assignee.username });
-      assigneeLink.append(avatar(card.assignee, "sm"));
+    if (card2.assignee) {
+      const assigneeLink = el("a", { class: "card-assignee", href: `/users/${card2.assignee.id}`, title: card2.assignee.displayName || card2.assignee.username });
+      assigneeLink.append(avatar(card2.assignee, "sm"));
       right.append(assigneeLink);
     }
     meta.append(left, right);
@@ -24677,13 +24837,13 @@ img.ProseMirror-separator {
     node.addEventListener("click", (e) => {
       if (justDragged) return;
       if (e.target.closest("button, a, select, input")) return;
-      void openCardDetail(card.id);
+      void openCardDetail(card2.id);
     });
     node.addEventListener("dragstart", (e) => {
-      dragCardId = card.id;
+      dragCardId = card2.id;
       justDragged = true;
       node.classList.add("dragging");
-      e.dataTransfer?.setData("text/plain", String(card.id));
+      e.dataTransfer?.setData("text/plain", String(card2.id));
       if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
     });
     node.addEventListener("dragend", () => {
@@ -24704,7 +24864,7 @@ img.ProseMirror-separator {
     const actions = el("div", { class: "add-card-actions" });
     const ok = el("button", { class: "btn btn-primary btn-sm", type: "button", text: "\u6DFB\u52A0" });
     const cancel = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u53D6\u6D88" });
-    function show() {
+    function show2() {
       btn.hidden = true;
       form.hidden = false;
       input.focus();
@@ -24732,7 +24892,7 @@ img.ProseMirror-separator {
         ok.disabled = false;
       }
     }
-    btn.addEventListener("click", show);
+    btn.addEventListener("click", show2);
     cancel.addEventListener("click", hide);
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") void create();
@@ -24811,10 +24971,10 @@ img.ProseMirror-separator {
   }
   async function moveCard(cardId, colId, before, after) {
     if (!data) return;
-    const card = data.cards.find((c) => c.id === cardId);
-    if (!card) return;
-    const prevColumn = card.columnId;
-    card.columnId = colId;
+    const card2 = data.cards.find((c) => c.id === cardId);
+    if (!card2) return;
+    const prevColumn = card2.columnId;
+    card2.columnId = colId;
     const rest = data.cards.filter((c) => c.id !== cardId);
     const colCards = rest.filter((c) => c.columnId === colId).sort((a, b) => a.position - b.position);
     const ids = colCards.map((c) => c.id);
@@ -24828,7 +24988,7 @@ img.ProseMirror-separator {
     } else {
       idx = ids.length;
     }
-    colCards.splice(idx, 0, card);
+    colCards.splice(idx, 0, card2);
     colCards.forEach((c, i) => {
       c.position = (i + 1) * 1024;
     });
@@ -24840,18 +25000,18 @@ img.ProseMirror-separator {
       });
       await load();
     } catch (e) {
-      card.columnId = prevColumn;
+      card2.columnId = prevColumn;
       await load();
       toast(errMsg(e), "error");
     }
   }
-  function matchFilters(card) {
-    if (filterAssignee && !(card.assignee && card.assignee.id === Number(filterAssignee))) return false;
-    if (filterLabel && !card.labelIds.includes(Number(filterLabel))) return false;
-    if (filterPriority && card.priority !== filterPriority) return false;
+  function matchFilters(card2) {
+    if (filterAssignee && !(card2.assignee && card2.assignee.id === Number(filterAssignee))) return false;
+    if (filterLabel && !card2.labelIds.includes(Number(filterLabel))) return false;
+    if (filterPriority && card2.priority !== filterPriority) return false;
     if (filterQ) {
       const q = filterQ.toLowerCase();
-      if (!card.title.toLowerCase().includes(q) && !card.number.toLowerCase().includes(q)) return false;
+      if (!card2.title.toLowerCase().includes(q) && !card2.number.toLowerCase().includes(q)) return false;
     }
     return true;
   }
@@ -24922,14 +25082,14 @@ img.ProseMirror-separator {
     ["archived", "\u5DF2\u5F52\u6863"]
   ];
   function initMetaList(kind) {
-    const projectKey3 = document.body.dataset.projectKey || "";
+    const projectKey4 = document.body.dataset.projectKey || "";
     const listEl = qs(kind === "milestones" ? "#milestones-list" : "#releases-list");
     const addBtn = qs(kind === "milestones" ? "#btn-add-milestone" : "#btn-add-release");
     if (!listEl) return;
     const load2 = async () => {
       listEl.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
-        const items = await api(`/projects/${projectKey3}/${kind === "milestones" ? "milestones" : "releases"}`);
+        const items = await api(`/projects/${projectKey4}/${kind === "milestones" ? "milestones" : "releases"}`);
         renderList(listEl, items, kind, load2);
       } catch (e) {
         listEl.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
@@ -24946,16 +25106,16 @@ img.ProseMirror-separator {
     listEl.innerHTML = "";
     const grid = el("div", { class: "meta-grid" });
     for (const m of items) {
-      const card = el("div", { class: "card meta-card meta-card-clickable" });
-      card.addEventListener("click", () => void openDetailModal(kind, m));
+      const card2 = el("div", { class: "card meta-card meta-card-clickable" });
+      card2.addEventListener("click", () => void openDetailModal(kind, m));
       const head = el("div", { class: "meta-card-head" });
       const color = m.color || "#3B82F6";
       head.append(el("span", { class: "col-dot", style: `background:${color}` }));
       head.append(el("span", { class: "meta-card-name", text: m.name }));
       const status = statusLabel(kind, m.status);
       head.append(el("span", { class: "tag", style: `background:${hexToRgba(statusColor(m.status), 0.15)};color:${statusColor(m.status)}`, text: status }));
-      card.append(head);
-      if (m.description) card.append(el("p", { class: "muted meta-card-desc", text: m.description }));
+      card2.append(head);
+      if (m.description) card2.append(el("p", { class: "muted meta-card-desc", text: m.description }));
       const dates = [];
       if (kind === "milestones") {
         if (m.startDate) dates.push("\u5F00\u59CB " + fmtDate(m.startDate));
@@ -24963,13 +25123,13 @@ img.ProseMirror-separator {
         if (m.releaseDate) dates.push("\u53D1\u5E03\u65E5\u671F " + fmtDate(m.releaseDate));
       }
       if (m.dueDate) dates.push("\u622A\u6B62 " + fmtDate(m.dueDate));
-      if (dates.length) card.append(el("p", { class: "muted meta-card-dates", text: dates.join(" \xB7 ") }));
+      if (dates.length) card2.append(el("p", { class: "muted meta-card-dates", text: dates.join(" \xB7 ") }));
       const pct = m.percent || 0;
       const bar = el("div", { class: "progress" });
       bar.append(el("div", { class: "progress-fill", style: `width:${pct}%` }));
       const prog = el("div", { class: "meta-card-progress" });
       prog.append(bar, el("span", { class: "muted", text: `${m.doneCards}/${m.totalCards} \u5361\u7247 \xB7 ${pct}%` }));
-      card.append(prog);
+      card2.append(prog);
       const ops = el("div", { class: "meta-card-ops" });
       const editBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u7F16\u8F91" });
       editBtn.addEventListener("click", (e) => {
@@ -24989,8 +25149,8 @@ img.ProseMirror-separator {
         }
       });
       ops.append(editBtn, delBtn);
-      card.append(ops);
-      grid.append(card);
+      card2.append(ops);
+      grid.append(card2);
     }
     listEl.append(grid);
   }
@@ -25123,16 +25283,16 @@ img.ProseMirror-separator {
     body.append(list2);
   }
   function buildDetailCardRow(c) {
-    const row = el("div", { class: "meta-card-row" });
-    row.append(el("span", { class: "muted meta-card-row-no", text: c.number }));
-    row.append(el("span", { class: "meta-card-row-title", text: c.title }));
-    row.append(el("span", { class: "muted meta-card-row-col", text: c.columnName || "" }));
+    const row2 = el("div", { class: "meta-card-row" });
+    row2.append(el("span", { class: "muted meta-card-row-no", text: c.number }));
+    row2.append(el("span", { class: "meta-card-row-title", text: c.title }));
+    row2.append(el("span", { class: "muted meta-card-row-col", text: c.columnName || "" }));
     const done = el("span", { class: "meta-card-row-done" + (c.done ? " is-done" : ""), text: c.done ? "\u2713 \u5DF2\u5B8C\u6210" : "\u672A\u5B8C\u6210" });
-    row.append(done);
-    row.append(priorityBadge(c.priority));
-    if (c.dueDate) row.append(el("span", { class: "muted meta-card-row-due", text: fmtDate(c.dueDate) }));
-    row.addEventListener("click", () => void openCardDetail(c.id));
-    return row;
+    row2.append(done);
+    row2.append(priorityBadge(c.priority));
+    if (c.dueDate) row2.append(el("span", { class: "muted meta-card-row-due", text: fmtDate(c.dueDate) }));
+    row2.addEventListener("click", () => void openCardDetail(c.id));
+    return row2;
   }
 
   // ts/members.ts
@@ -25143,21 +25303,21 @@ img.ProseMirror-separator {
     ["viewer", "\u89C2\u5BDF\u8005"]
   ];
   function initMembers() {
-    const projectKey3 = document.body.dataset.projectKey || "";
+    const projectKey4 = document.body.dataset.projectKey || "";
     const listEl = qs("#members-list");
     if (!listEl) return;
     let existingIds = /* @__PURE__ */ new Set();
     const load2 = async () => {
       listEl.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
-        const members2 = await api("/projects/" + projectKey3 + "/members");
+        const members2 = await api("/projects/" + projectKey4 + "/members");
         existingIds = new Set(members2.map((m) => m.userId));
         render2(listEl, members2, load2);
       } catch (e) {
         listEl.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       }
     };
-    qs("#btn-add-member")?.addEventListener("click", () => openAddModal(projectKey3, existingIds, load2));
+    qs("#btn-add-member")?.addEventListener("click", () => openAddModal(projectKey4, existingIds, load2));
     void load2();
   }
   function render2(listEl, members2, reload) {
@@ -25224,7 +25384,7 @@ img.ProseMirror-separator {
     table2.append(tbody);
     listEl.append(table2);
   }
-  function openAddModal(projectKey3, existingIds, reload) {
+  function openAddModal(projectKey4, existingIds, reload) {
     const body = el("div", { class: "form-stack" });
     let selectedUserId = null;
     let timer;
@@ -25292,7 +25452,7 @@ img.ProseMirror-separator {
       }
       ok.disabled = true;
       try {
-        await api(`/projects/${projectKey3}/members`, {
+        await api(`/projects/${projectKey4}/members`, {
           method: "POST",
           body: { user_id: selectedUserId ?? void 0, identity: selectedUserId ? void 0 : identity, role: roleSel.value }
         });
@@ -25325,12 +25485,12 @@ img.ProseMirror-separator {
   }
   async function initProjectIcons() {
     const page = document.body.dataset.page || "";
-    const projectKey3 = document.body.dataset.projectKey || "";
-    if (projectKey3) {
+    const projectKey4 = document.body.dataset.projectKey || "";
+    if (projectKey4) {
       const headIcon = qs(".project-head .project-icon");
       if (headIcon) {
         try {
-          const p = await api(`/projects/${projectKey3}`);
+          const p = await api(`/projects/${projectKey4}`);
           headIcon.replaceWith(projectIcon(p, "lg"));
         } catch {
         }
@@ -25342,11 +25502,11 @@ img.ProseMirror-separator {
       try {
         const projects = await api("/projects");
         const byKey = new Map(projects.map((p) => [p.key, p]));
-        for (const card of cards) {
-          const key = card.dataset.projectKey;
+        for (const card2 of cards) {
+          const key = card2.dataset.projectKey;
           const p = key ? byKey.get(key) : void 0;
           if (!p) continue;
-          const icon = qs(".project-icon", card);
+          const icon = qs(".project-icon", card2);
           if (icon) icon.replaceWith(projectIcon(p, "md"));
         }
       } catch {
@@ -25357,8 +25517,8 @@ img.ProseMirror-separator {
   // ts/settings.ts
   var ICON_COLORS2 = ["#3B82F6", "#EF4444", "#F97316", "#EAB308", "#22C55E", "#06B6D4", "#8B5CF6", "#EC4899"];
   function initSettings() {
-    const projectKey3 = document.body.dataset.projectKey || "";
-    if (!projectKey3) return;
+    const projectKey4 = document.body.dataset.projectKey || "";
+    if (!projectKey4) return;
     qsa(".settings-tabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         qsa(".settings-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
@@ -25368,21 +25528,21 @@ img.ProseMirror-separator {
         qs("#settings-gitlab").hidden = tab !== "gitlab";
       });
     });
-    void loadBasic(projectKey3);
-    void loadGitlab(projectKey3);
+    void loadBasic(projectKey4);
+    void loadGitlab(projectKey4);
   }
-  async function loadBasic(projectKey3) {
+  async function loadBasic(projectKey4) {
     const pane = qs("#settings-basic");
     if (!pane) return;
     pane.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
     let p;
     try {
-      p = await api(`/projects/${projectKey3}`);
+      p = await api(`/projects/${projectKey4}`);
     } catch (e) {
       pane.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       return;
     }
-    const card = el("div", { class: "card settings-card" });
+    const card2 = el("div", { class: "card settings-card" });
     const iconRow = el("div", { class: "settings-icon-row" });
     const iconPreview = el("div", { class: "settings-icon-preview" });
     iconPreview.append(projectIcon(p, "lg"));
@@ -25397,7 +25557,7 @@ img.ProseMirror-separator {
       try {
         const fd = new FormData();
         fd.append("file", f);
-        await api(`/projects/${projectKey3}/icon`, { method: "POST", form: fd });
+        await api(`/projects/${projectKey4}/icon`, { method: "POST", form: fd });
         toast("\u56FE\u6807\u5DF2\u4E0A\u4F20", "success");
         setTimeout(() => location.reload(), 500);
       } catch (e) {
@@ -25411,7 +25571,7 @@ img.ProseMirror-separator {
       removeBtn.addEventListener("click", async () => {
         if (!await confirmDialog("\u79FB\u9664\u56FE\u7247\u56FE\u6807\uFF0C\u5207\u6362\u56DE\u8272\u5757 + \u6587\u5B57\u6A21\u5F0F\uFF1F")) return;
         try {
-          await api(`/projects/${projectKey3}/icon`, { method: "DELETE" });
+          await api(`/projects/${projectKey4}/icon`, { method: "DELETE" });
           toast("\u5DF2\u5207\u56DE\u8272\u5757\u6A21\u5F0F", "success");
           setTimeout(() => location.reload(), 500);
         } catch (e) {
@@ -25421,16 +25581,16 @@ img.ProseMirror-separator {
       iconActions.append(removeBtn);
     }
     iconRow.append(iconActions);
-    card.append(formField("\u9879\u76EE\u56FE\u6807", iconRow));
+    card2.append(formField("\u9879\u76EE\u56FE\u6807", iconRow));
     const nameInput = el("input", { class: "input", type: "text", maxlength: "60" });
     nameInput.value = p.name;
-    card.append(formField("\u9879\u76EE\u540D\u79F0", nameInput));
+    card2.append(formField("\u9879\u76EE\u540D\u79F0", nameInput));
     const descInput = el("textarea", { class: "input", rows: "3" });
     descInput.value = p.description || "";
-    card.append(formField("\u9879\u76EE\u63CF\u8FF0", descInput));
+    card2.append(formField("\u9879\u76EE\u63CF\u8FF0", descInput));
     const iconTextInput = el("input", { class: "input", type: "text", maxlength: "2", placeholder: "1-2 \u5B57\uFF0C\u7559\u7A7A\u53D6\u9879\u76EE\u540D\u524D\u4E24\u5B57" });
     iconTextInput.value = p.iconText || initialsOf(p.name);
-    card.append(formField("\u56FE\u6807\u6587\u5B57\uFF081-2 \u5B57\uFF09", iconTextInput));
+    card2.append(formField("\u56FE\u6807\u6587\u5B57\uFF081-2 \u5B57\uFF09", iconTextInput));
     const colorWrap = el("div", { class: "color-swatches" });
     let selected = ICON_COLORS2.includes(p.iconColor) ? p.iconColor : ICON_COLORS2[0];
     for (const c of ICON_COLORS2) {
@@ -25442,7 +25602,7 @@ img.ProseMirror-separator {
       });
       colorWrap.append(sw);
     }
-    card.append(formField("\u56FE\u6807\u989C\u8272", colorWrap));
+    card2.append(formField("\u56FE\u6807\u989C\u8272", colorWrap));
     const saveBtn = el("button", { class: "btn btn-primary", type: "button", text: "\u4FDD\u5B58\u57FA\u672C\u4FE1\u606F" });
     saveBtn.addEventListener("click", async () => {
       const name = nameInput.value.trim();
@@ -25452,7 +25612,7 @@ img.ProseMirror-separator {
       }
       saveBtn.disabled = true;
       try {
-        await api(`/projects/${projectKey3}`, {
+        await api(`/projects/${projectKey4}`, {
           method: "PATCH",
           body: {
             name,
@@ -25470,16 +25630,16 @@ img.ProseMirror-separator {
     });
     const actions = el("div", { class: "modal-actions" });
     actions.append(saveBtn);
-    card.append(actions);
+    card2.append(actions);
     pane.innerHTML = "";
-    pane.append(card);
+    pane.append(card2);
     const dangerCard = el("div", { class: "card settings-card danger-zone" });
     dangerCard.append(el("h4", { text: "\u5371\u9669\u64CD\u4F5C" }));
     const archiveBtn = el("button", { class: "btn btn-ghost", type: "button", text: p.status === "archived" ? "\u6062\u590D\u9879\u76EE" : "\u5F52\u6863\u9879\u76EE" });
     archiveBtn.addEventListener("click", async () => {
       if (p.status !== "archived" && !await confirmDialog("\u5F52\u6863\u8BE5\u9879\u76EE\uFF1F\u5F52\u6863\u540E\u6210\u5458\u5C06\u65E0\u6CD5\u8BBF\u95EE\u3002", { danger: true })) return;
       try {
-        await api(`/projects/${projectKey3}/archive`, { method: "POST" });
+        await api(`/projects/${projectKey4}/archive`, { method: "POST" });
         toast("\u5DF2\u5F52\u6863", "success");
         setTimeout(() => location.reload(), 500);
       } catch (e) {
@@ -25489,12 +25649,12 @@ img.ProseMirror-separator {
     const delBtn = el("button", { class: "btn btn-danger", type: "button", text: "\u5220\u9664\u9879\u76EE" });
     delBtn.addEventListener("click", async () => {
       const key = await promptDialog("\u8F93\u5165\u9879\u76EE Key \u4EE5\u786E\u8BA4\u5220\u9664\uFF08\u4E0D\u53EF\u6062\u590D\uFF09", "\u9879\u76EE Key");
-      if (!key || key.toUpperCase() !== projectKey3.toUpperCase()) {
+      if (!key || key.toUpperCase() !== projectKey4.toUpperCase()) {
         if (key) toast("Key \u4E0D\u5339\u914D\uFF0C\u5DF2\u53D6\u6D88", "error");
         return;
       }
       try {
-        await api(`/projects/${projectKey3}?confirm_key=${encodeURIComponent(projectKey3)}`, { method: "DELETE" });
+        await api(`/projects/${projectKey4}?confirm_key=${encodeURIComponent(projectKey4)}`, { method: "DELETE" });
         toast("\u9879\u76EE\u5DF2\u5220\u9664", "success");
         setTimeout(() => location.href = "/", 500);
       } catch (e) {
@@ -25506,44 +25666,44 @@ img.ProseMirror-separator {
     dangerCard.append(dangerActions);
     pane.append(dangerCard);
   }
-  async function loadGitlab(projectKey3) {
+  async function loadGitlab(projectKey4) {
     const pane = qs("#settings-gitlab");
     if (!pane) return;
     pane.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
     let cfg;
     try {
-      cfg = await api(`/projects/${projectKey3}/gitlab`);
+      cfg = await api(`/projects/${projectKey4}/gitlab`);
     } catch (e) {
       pane.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       return;
     }
-    const card = el("div", { class: "card settings-card" });
+    const card2 = el("div", { class: "card settings-card" });
     const baseUrl = el("input", { class: "input", type: "text", placeholder: "https://gitlab.example.com" });
     baseUrl.value = cfg.baseUrl || "";
-    card.append(formField("GitLab \u5730\u5740", baseUrl));
+    card2.append(formField("GitLab \u5730\u5740", baseUrl));
     const token = el("input", { class: "input", type: "password", placeholder: cfg.hasToken ? "\u5DF2\u914D\u7F6E\uFF08\u7559\u7A7A\u5219\u4E0D\u4FEE\u6539\uFF09" : "Personal Access Token\uFF08\u9700 read_api \u6743\u9650\uFF09" });
-    card.append(formField("\u8BBF\u95EE\u4EE4\u724C", token));
+    card2.append(formField("\u8BBF\u95EE\u4EE4\u724C", token));
     const mainRepo = el("input", { class: "input", type: "text", placeholder: "\u5982 group/project \u6216 https://gitlab.example.com/group/project.git" });
     mainRepo.value = cfg.mainRepo || "";
-    card.append(formField("\u4E3B\u4ED3\u5E93", mainRepo));
+    card2.append(formField("\u4E3B\u4ED3\u5E93", mainRepo));
     const matchRegex = el("input", { class: "input", type: "text" });
     matchRegex.value = cfg.matchRegex || "";
-    card.append(formField("\u5361\u7247\u5355\u53F7\u5339\u914D\u6B63\u5219", matchRegex, "\u63D0\u4EA4\u4FE1\u606F\u4E2D\u5339\u914D\u5355\u53F7\u7684\u6B63\u5219\uFF0C\u9ED8\u8BA4 ( #\u6216KEY- )(\\d+)"));
+    card2.append(formField("\u5361\u7247\u5355\u53F7\u5339\u914D\u6B63\u5219", matchRegex, "\u63D0\u4EA4\u4FE1\u606F\u4E2D\u5339\u914D\u5355\u53F7\u7684\u6B63\u5219\uFF0C\u9ED8\u8BA4 ( #\u6216KEY- )(\\d+)"));
     const autoComplete = el("input", { type: "checkbox" });
     autoComplete.checked = !!cfg.autoComplete;
     const autoRow = el("label", { class: "check-row" });
     autoRow.append(autoComplete, el("span", { text: "\u63D0\u4EA4\u4FE1\u606F\u5305\u542B\u5355\u53F7\u65F6\u81EA\u52A8\u5B8C\u6210\uFF08\u79FB\u5230\u5DF2\u5B8C\u6210\u5217\uFF09" }));
-    card.append(formField("\u81EA\u52A8\u5B8C\u6210", autoRow));
+    card2.append(formField("\u81EA\u52A8\u5B8C\u6210", autoRow));
     const interval = el("input", { class: "input", type: "number", min: "1" });
     interval.value = String(cfg.syncIntervalMinutes || 5);
-    card.append(formField("\u540C\u6B65\u95F4\u9694\uFF08\u5206\u949F\uFF09", interval));
+    card2.append(formField("\u540C\u6B65\u95F4\u9694\uFF08\u5206\u949F\uFF09", interval));
     if (cfg.lastSyncAt || cfg.lastSyncStatus) {
       const statusTxt = cfg.lastSyncStatus || "";
       const ok = statusTxt === "ok" || statusTxt === "20001" || statusTxt === "";
       const statusLine = el("p", { class: "muted" });
       statusLine.textContent = `\u4E0A\u6B21\u540C\u6B65\uFF1A${cfg.lastSyncAt ? new Date(cfg.lastSyncAt).toLocaleString("zh-CN") : "\u4ECE\u672A"}${cfg.lastSyncError ? " \xB7 " + cfg.lastSyncError : ""}`;
       statusLine.style.color = ok ? "var(--text-2)" : "var(--danger)";
-      card.append(statusLine);
+      card2.append(statusLine);
     }
     const actions = el("div", { class: "modal-actions" });
     const testBtn = el("button", { class: "btn btn-ghost", type: "button", text: "\u6D4B\u8BD5\u8FDE\u63A5" });
@@ -25563,7 +25723,7 @@ img.ProseMirror-separator {
       testBtn.disabled = true;
       testBtn.textContent = "\u6D4B\u8BD5\u4E2D\u2026";
       try {
-        await api(`/projects/${projectKey3}/gitlab/test`, { method: "POST", body: payload() });
+        await api(`/projects/${projectKey4}/gitlab/test`, { method: "POST", body: payload() });
         toast("\u8FDE\u63A5\u6210\u529F", "success");
       } catch (e) {
         toast(errMsg(e), "error");
@@ -25574,7 +25734,7 @@ img.ProseMirror-separator {
     saveBtn.addEventListener("click", async () => {
       saveBtn.disabled = true;
       try {
-        await api(`/projects/${projectKey3}/gitlab`, { method: "PUT", body: payload() });
+        await api(`/projects/${projectKey4}/gitlab`, { method: "PUT", body: payload() });
         toast("\u914D\u7F6E\u5DF2\u4FDD\u5B58", "success");
         setTimeout(() => location.reload(), 500);
       } catch (e) {
@@ -25586,7 +25746,7 @@ img.ProseMirror-separator {
       syncBtn.disabled = true;
       syncBtn.textContent = "\u540C\u6B65\u4E2D\u2026";
       try {
-        const r = await api(`/projects/${projectKey3}/gitlab/sync`, { method: "POST" });
+        const r = await api(`/projects/${projectKey4}/gitlab/sync`, { method: "POST" });
         toast("\u540C\u6B65\u5B8C\u6210\uFF1A" + JSON.stringify(r), "success");
         setTimeout(() => location.reload(), 800);
       } catch (e) {
@@ -25596,9 +25756,9 @@ img.ProseMirror-separator {
       syncBtn.textContent = "\u7ACB\u5373\u540C\u6B65";
     });
     actions.append(testBtn, syncBtn, saveBtn);
-    card.append(actions);
+    card2.append(actions);
     pane.innerHTML = "";
-    pane.append(card);
+    pane.append(card2);
   }
 
   // ts/search.ts
@@ -25637,7 +25797,7 @@ img.ProseMirror-separator {
     box.innerHTML = "";
     const list2 = el("div", { class: "search-results-list" });
     for (const it of items) {
-      const row = el("div", { class: "search-row" });
+      const row2 = el("div", { class: "search-row" });
       const main = el("div", { class: "search-row-main" });
       main.append(el("span", { class: "search-row-no muted", text: it.number }));
       main.append(el("span", { class: "search-row-title", text: it.title }));
@@ -25645,10 +25805,10 @@ img.ProseMirror-separator {
       if (it.boardName) sub.push(it.boardName);
       if (it.columnName) sub.push(it.columnName);
       main.append(el("span", { class: "muted search-row-sub", text: sub.join(" \xB7 ") }));
-      row.append(main);
-      if (it.updatedAt) row.append(el("span", { class: "muted", text: timeAgo(it.updatedAt) }));
-      row.addEventListener("click", () => void openCardDetail(it.id));
-      list2.append(row);
+      row2.append(main);
+      if (it.updatedAt) row2.append(el("span", { class: "muted", text: timeAgo(it.updatedAt) }));
+      row2.addEventListener("click", () => void openCardDetail(it.id));
+      list2.append(row2);
     }
     box.append(list2);
   }
@@ -25699,19 +25859,19 @@ img.ProseMirror-separator {
     box.innerHTML = "";
     const list2 = el("div", { class: "notif-list-inner" });
     for (const n of items) {
-      const row = el("div", { class: "notif-row" + (n.read ? "" : " unread") });
+      const row2 = el("div", { class: "notif-row" + (n.read ? "" : " unread") });
       const dot = el("span", { class: "notif-dot" });
       const main = el("div", { class: "notif-main" });
       main.append(el("div", { class: "notif-title", text: n.title }));
       if (n.body) main.append(el("div", { class: "muted notif-body", text: n.body }));
       main.append(el("div", { class: "muted", text: timeAgo(n.createdAt) }));
-      row.append(dot, main);
-      row.addEventListener("click", async () => {
+      row2.append(dot, main);
+      row2.addEventListener("click", async () => {
         if (!n.read) {
           try {
             await api(`/notifications/${n.id}/read`, { method: "POST" });
             n.read = true;
-            row.classList.remove("unread");
+            row2.classList.remove("unread");
             void refreshUnread2();
           } catch {
           }
@@ -25723,7 +25883,7 @@ img.ProseMirror-separator {
           location.href = n.link;
         }
       });
-      list2.append(row);
+      list2.append(row2);
     }
     box.append(list2);
   }
@@ -25960,14 +26120,14 @@ img.ProseMirror-separator {
       if (!(k in map2)) map2[k] = v;
     }
     content.innerHTML = "";
-    const card = el("div", { class: "card settings-card" });
+    const card2 = el("div", { class: "card settings-card" });
     const regWrap = el("div", { class: "field" });
     const regCheck = el("input", { type: "checkbox" });
     regCheck.checked = String(map2.allow_registration) === "1" || map2.allow_registration === true;
     const regRow = el("label", { class: "check-row" });
     regRow.append(regCheck, el("span", { text: "\u5141\u8BB8\u516C\u5F00\u6CE8\u518C\uFF08\u5173\u95ED\u540E\u53EA\u80FD\u7531\u7BA1\u7406\u5458\u521B\u5EFA\u8D26\u53F7\uFF09" }));
     regWrap.append(el("label", { text: "\u6CE8\u518C" }), regRow);
-    card.append(regWrap);
+    card2.append(regWrap);
     const wipWrap = el("div", { class: "field" });
     const wipSel = el("select", { class: "select" });
     for (const [v, t] of [["warn", "\u4EC5\u63D0\u793A\uFF08\u5141\u8BB8\u8D85\u9650\uFF09"], ["block", "\u963B\u6B62\u8D85\u9650\u79FB\u52A8"]]) {
@@ -25976,7 +26136,7 @@ img.ProseMirror-separator {
       wipSel.append(opt);
     }
     wipWrap.append(el("label", { text: "WIP \u8D85\u9650\u7B56\u7565" }), wipSel);
-    card.append(wipWrap);
+    card2.append(wipWrap);
     const extra = el("div", { class: "field" });
     extra.append(el("label", { text: "\u5176\u4ED6\u8BBE\u7F6E\uFF08\u952E\u503C\u5BF9\uFF09" }));
     const kvRows = el("div", { class: "kv-rows" });
@@ -25985,23 +26145,23 @@ img.ProseMirror-separator {
       if (k === "allow_registration" || k === "wip_mode") return;
       const kInput = el("input", { class: "input input-sm", type: "text", value: k, placeholder: "\u952E" });
       const vInput = el("input", { class: "input input-sm", type: "text", value: String(v ?? ""), placeholder: "\u503C" });
-      const row = el("div", { class: "kv-row" });
-      row.append(kInput, vInput);
+      const row2 = el("div", { class: "kv-row" });
+      row2.append(kInput, vInput);
       rows.push([kInput, vInput]);
-      kvRows.append(row);
+      kvRows.append(row2);
     };
     for (const [k, v] of Object.entries(map2)) addRow2(k, v);
     const addBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "+ \u6DFB\u52A0\u952E" });
     addBtn.addEventListener("click", () => {
       const k = el("input", { class: "input input-sm", type: "text", placeholder: "\u952E" });
       const v = el("input", { class: "input input-sm", type: "text", placeholder: "\u503C" });
-      const row = el("div", { class: "kv-row" });
-      row.append(k, v);
+      const row2 = el("div", { class: "kv-row" });
+      row2.append(k, v);
       rows.push([k, v]);
-      kvRows.append(row);
+      kvRows.append(row2);
     });
     extra.append(kvRows, addBtn);
-    card.append(extra);
+    card2.append(extra);
     const actions = el("div", { class: "modal-actions" });
     const save = el("button", { class: "btn btn-primary", type: "button", text: "\u4FDD\u5B58\u8BBE\u7F6E" });
     save.addEventListener("click", async () => {
@@ -26025,8 +26185,8 @@ img.ProseMirror-separator {
       }
     });
     actions.append(save);
-    card.append(actions);
-    content.append(card);
+    card2.append(actions);
+    content.append(card2);
   }
   async function adminAudit(content) {
     let page = 1;
@@ -26103,16 +26263,16 @@ img.ProseMirror-separator {
       return;
     }
     const body = el("div", { class: "user-profile" });
-    const card = el("div", { class: "user-profile-card" });
-    card.append(avatar({ id: p.id, avatarPath: p.avatarPath, displayName: p.displayName, username: p.username }, "xl"));
-    card.append(el("h2", { class: "user-profile-name", text: p.displayName || p.username }));
-    card.append(el("p", { class: "user-profile-username", text: "@" + p.username }));
+    const card2 = el("div", { class: "user-profile-card" });
+    card2.append(avatar({ id: p.id, avatarPath: p.avatarPath, displayName: p.displayName, username: p.username }, "xl"));
+    card2.append(el("h2", { class: "user-profile-name", text: p.displayName || p.username }));
+    card2.append(el("p", { class: "user-profile-username", text: "@" + p.username }));
     const meta = el("div", { class: "user-profile-meta" });
     meta.append(el("span", { class: "tag", text: ROLE_LABELS[p.role] || p.role }));
     const created = p.createdAt ? String(p.createdAt).slice(0, 10) : "";
     if (created) meta.append(el("span", { class: "muted", text: "\u52A0\u5165\u4E8E " + created }));
-    card.append(meta);
-    body.append(card);
+    card2.append(meta);
+    body.append(card2);
     openModal({ title: "\u6210\u5458\u4FE1\u606F", body, width: "440px" });
   }
 
