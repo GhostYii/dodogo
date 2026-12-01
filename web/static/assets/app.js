@@ -23427,16 +23427,10 @@ img.ProseMirror-separator {
     wrap2.append(input);
     return wrap2;
   }
-  function buildComments(d) {
-    const sec = el("section", { class: "cd-section" });
-    sec.append(el("h4", { class: "cd-section-title", text: `\u8BC4\u8BBA\uFF08${d.comments.length}\uFF09` }));
-    const list2 = el("div", { class: "comment-list" });
-    for (const c of d.comments) list2.append(buildCommentRow(c));
-    sec.append(list2);
-    const editor = el("div", { class: "comment-editor" });
-    currentCommentEditor?.destroy();
-    const wys = createWysiwygEditor({ placeholder: "\u8F93\u5165\u8BC4\u8BBA\uFF0C\u652F\u6301 Markdown \u683C\u5F0F\uFF1B\u53EF\u76F4\u63A5\u7C98\u8D34\u56FE\u7247" });
-    currentCommentEditor = wys;
+  var REPLY_PAGE_SIZE = 10;
+  function createCommentEditor(opts) {
+    const wrap2 = el("div", { class: "comment-editor" });
+    const wys = createWysiwygEditor({ placeholder: opts.placeholder });
     wys.root.addEventListener("paste", async (e) => {
       const files = e.clipboardData?.files;
       if (!files || !files.length) return;
@@ -23449,26 +23443,27 @@ img.ProseMirror-separator {
           fd.append("file", f);
           const a = await api(`/cards/${currentCardId}/attachments`, { method: "POST", form: fd });
           wys.editor.chain().focus().setImage({ src: `/api/attachments/${a.id}/download?inline=1`, alt: a.fileName }).run();
-          toast("\u56FE\u7247\u5DF2\u4E0A\u4F20\u5E76\u63D2\u5165\u8BC4\u8BBA", "success");
+          toast("\u56FE\u7247\u5DF2\u4E0A\u4F20\u5E76\u63D2\u5165", "success");
         } catch (err) {
           toast(errMsg(err), "error");
         }
       }
     });
-    const hint = el("div", { class: "muted field-hint", text: "Ctrl+Enter \u63D0\u4EA4" });
-    const submit = el("button", { class: "btn btn-primary btn-sm", type: "button", text: "\u8BC4\u8BBA" });
+    const actions = el("div", { class: "modal-actions comment-actions" });
+    const submit = el("button", { class: "btn btn-primary btn-sm", type: "button", text: opts.submitText ?? "\u8BC4\u8BBA" });
+    let busy = false;
     async function post() {
       const v = wys.getMarkdown().trim();
-      if (!v) return;
+      if (!v || busy) return;
+      busy = true;
       submit.disabled = true;
       try {
-        await api(`/cards/${currentCardId}/comments`, { method: "POST", body: { content: v } });
+        await opts.onSubmit(v);
         wys.editor.commands.clearContent(true);
-        notifyCardChanged();
-        await refreshOpenCard();
       } catch (e) {
         toast(errMsg(e), "error");
       }
+      busy = false;
       submit.disabled = false;
     }
     wys.root.addEventListener("keydown", (e) => {
@@ -23478,24 +23473,198 @@ img.ProseMirror-separator {
       }
     });
     submit.addEventListener("click", () => void post());
-    const actions = el("div", { class: "modal-actions" });
     actions.append(submit);
-    editor.append(wys.root, hint, actions);
-    sec.append(editor);
-    return sec;
+    if (opts.withCancel) {
+      const cancel = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u53D6\u6D88" });
+      cancel.addEventListener("click", () => opts.onCancel?.());
+      actions.append(cancel);
+    }
+    wrap2.append(wys.root, el("div", { class: "muted field-hint", text: "Ctrl+Enter \u63D0\u4EA4" }), actions);
+    return { el: wrap2, wys, focus: () => wys.focus(), destroy: () => wys.destroy() };
+  }
+  function commentAuthor(c, size) {
+    const a = el("a", { class: "user-link comment-author", href: `/users/${c.userId}` });
+    a.append(avatar({ id: c.userId, avatarPath: c.avatarPath, displayName: c.displayName, username: c.username }, size));
+    a.append(el("span", { class: "comment-name", text: (c.displayName || c.username || "?").trim() }));
+    return a;
+  }
+  function commentMeta(c, onReply, onDeleted) {
+    const meta = el("div", { class: "comment-meta" });
+    meta.append(el("span", { class: "comment-time", title: fmtDateTime(c.createdAt), text: timeAgo(c.createdAt) }));
+    const reply = el("button", { class: "comment-action", type: "button", text: "\u56DE\u590D" });
+    reply.addEventListener("click", onReply);
+    meta.append(reply);
+    if (currentUserId && c.userId === currentUserId) {
+      const del2 = el("button", { class: "comment-action comment-danger", type: "button", text: "\u5220\u9664" });
+      del2.addEventListener("click", async () => {
+        const ok = await confirmDialog("\u786E\u5B9A\u5220\u9664\u8FD9\u6761\u8BC4\u8BBA\u5417\uFF1F", { title: "\u5220\u9664\u8BC4\u8BBA", danger: true, okText: "\u5220\u9664" });
+        if (!ok) return;
+        try {
+          await api(`/comments/${c.id}`, { method: "DELETE" });
+          notifyCardChanged();
+          if (onDeleted) onDeleted();
+          else await refreshOpenCard();
+        } catch (e) {
+          toast(errMsg(e), "error");
+        }
+      });
+      meta.append(del2);
+    }
+    return meta;
+  }
+  function openReplyEditor(box, target, after) {
+    box.replaceChildren();
+    let editor;
+    editor = createCommentEditor({
+      placeholder: `\u56DE\u590D @${(target.displayName || target.username || "").trim()}`,
+      submitText: "\u56DE\u590D",
+      withCancel: true,
+      onCancel: () => {
+        editor.destroy();
+        box.replaceChildren();
+      },
+      onSubmit: async (md) => {
+        await api(`/cards/${currentCardId}/comments`, { method: "POST", body: { content: md, parent_id: target.id } });
+        notifyCardChanged();
+        editor.destroy();
+        box.replaceChildren();
+        await after();
+      }
+    });
+    box.append(editor.el);
+    editor.focus();
   }
   function buildCommentRow(c) {
-    const row = el("div", { class: "comment" });
-    row.append(userLink({ id: c.userId, avatarPath: c.avatarPath, displayName: c.displayName, username: c.username }, "sm"));
-    const main = el("div", { class: "comment-main" });
+    const item = el("div", { class: "comment-item" });
     const head = el("div", { class: "comment-head" });
-    head.append(el("span", { class: "muted", text: timeAgo(c.createdAt) }));
-    main.append(head);
-    const content = el("div", { class: "markdown-body" });
-    content.innerHTML = c.contentHtml;
-    main.append(content);
-    row.append(main);
-    return row;
+    head.append(commentAuthor(c, "md"));
+    item.append(head);
+    const body = el("div", { class: "comment-body markdown-body" });
+    body.innerHTML = c.contentHtml;
+    item.append(body);
+    const replies = createReplies(c);
+    const replyBox = el("div", { class: "comment-reply-box" });
+    item.append(commentMeta(c, () => openReplyEditor(replyBox, c, replies.refresh), () => void replies.refresh()));
+    item.append(replyBox);
+    item.append(replies.el);
+    return item;
+  }
+  function createReplies(c) {
+    const wrap2 = el("div", { class: "comment-replies" });
+    const listEl = el("div", { class: "reply-list" });
+    const pager = el("div", { class: "reply-pager" });
+    const more = el("button", { class: "replies-more", type: "button" });
+    let total = c.replyCount;
+    let expanded = total <= 2;
+    let page = 1;
+    const totalPages = () => Math.max(1, Math.ceil(total / REPLY_PAGE_SIZE));
+    function renderPager() {
+      pager.replaceChildren();
+      const pages = totalPages();
+      if (!expanded || pages <= 1) return;
+      const mk = (label, target, active = false, disabled = false) => {
+        const b = el("button", { class: `reply-page${active ? " is-active" : ""}`, type: "button", text: label });
+        if (disabled) b.disabled = true;
+        b.addEventListener("click", () => void loadPage(target));
+        return b;
+      };
+      pager.append(mk("\u4E0A\u4E00\u9875", Math.max(1, page - 1), false, page <= 1));
+      const from2 = Math.max(1, Math.min(page - 2, pages - 4));
+      const to = Math.min(pages, from2 + 4);
+      for (let p = from2; p <= to; p++) pager.append(mk(String(p), p, p === page));
+      pager.append(mk("\u4E0B\u4E00\u9875", Math.min(pages, page + 1), false, page >= pages));
+    }
+    function updateMore() {
+      if (expanded) {
+        more.remove();
+        return;
+      }
+      more.replaceChildren(el("span", { text: `\u5171 ${total} \u6761\u56DE\u590D` }), el("span", { class: "replies-arrow", text: "\u203A" }));
+      more.addEventListener("click", () => {
+        expanded = true;
+        updateMore();
+        void loadPage(1);
+      });
+    }
+    function buildReplyRow(r) {
+      const row = el("div", { class: "reply-item" });
+      const head = el("div", { class: "comment-head" });
+      head.append(commentAuthor(r, "sm"));
+      if (r.replyToUserId) {
+        const name = (r.replyToName || "").trim();
+        head.append(el("span", { class: "reply-to", text: name ? `\u56DE\u590D @${name}` : "\u56DE\u590D" }));
+      }
+      row.append(head);
+      const body = el("div", { class: "comment-body markdown-body" });
+      body.innerHTML = r.contentHtml;
+      row.append(body);
+      const box = el("div", { class: "comment-reply-box" });
+      row.append(commentMeta(r, () => openReplyEditor(box, r, refresh), () => void refresh()));
+      row.append(box);
+      return row;
+    }
+    function renderItems(items) {
+      listEl.replaceChildren();
+      for (const r of items) listEl.append(buildReplyRow(r));
+    }
+    async function loadPage(p) {
+      try {
+        const res = await api(`/comments/${c.id}/replies?page=${p}&page_size=${REPLY_PAGE_SIZE}`);
+        total = res.total;
+        c.replyCount = res.total;
+        page = res.page || p;
+        renderItems(res.items || []);
+        renderPager();
+        updateMore();
+      } catch (e) {
+        toast(errMsg(e), "error");
+      }
+    }
+    async function refresh() {
+      expanded = true;
+      await loadPage(totalPages());
+    }
+    wrap2.append(more, listEl, pager);
+    if (total <= 0) {
+      wrap2.replaceChildren();
+    } else if (expanded) {
+      if (c.replies && c.replies.length) {
+        renderItems(c.replies);
+        renderPager();
+        updateMore();
+      } else {
+        void loadPage(1);
+      }
+    } else {
+      updateMore();
+    }
+    return { el: wrap2, refresh };
+  }
+  function buildComments(d) {
+    const sec = el("section", { class: "cd-section comment-section" });
+    const total = d.commentCount ?? d.comments.length;
+    sec.append(el("h4", { class: "cd-section-title", text: `\u8BC4\u8BBA\uFF08${total}\uFF09` }));
+    const editorBox = el("div", { class: "comment-publish" });
+    currentCommentEditor?.destroy();
+    const editor = createCommentEditor({
+      placeholder: "\u8F93\u5165\u8BC4\u8BBA\uFF0C\u652F\u6301 Markdown \u683C\u5F0F\uFF1B\u53EF\u76F4\u63A5\u7C98\u8D34\u56FE\u7247",
+      onSubmit: async (md) => {
+        await api(`/cards/${currentCardId}/comments`, { method: "POST", body: { content: md } });
+        notifyCardChanged();
+        await refreshOpenCard();
+      }
+    });
+    currentCommentEditor = editor.wys;
+    editorBox.append(editor.el);
+    sec.append(editorBox);
+    const list2 = el("div", { class: "comment-list" });
+    if (!d.comments.length) {
+      list2.append(el("div", { class: "comment-empty", text: "\u8FD8\u6CA1\u6709\u8BC4\u8BBA\uFF0C\u6765\u8BF4\u4E24\u53E5\u5427" }));
+    } else {
+      for (const c of d.comments) list2.append(buildCommentRow(c));
+    }
+    sec.append(list2);
+    return sec;
   }
   function isPreviewable(mime, fileName) {
     const m = (mime || "").toLowerCase();

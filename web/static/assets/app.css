@@ -2231,34 +2231,8 @@ body[data-page=board] .page {
 .add-inline {
   margin: 6px 0 2px;
 }
-.comment-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.comment {
-  display: flex;
-  gap: 10px;
-}
-.comment-main {
-  flex: 1;
-  min-width: 0;
-}
-.comment-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 2px;
-}
-.comment-author {
-  font-weight: 600;
-}
-.comment-main .markdown-body {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 10px;
+.comment-publish {
+  margin-bottom: 16px;
 }
 .comment-editor {
   display: flex;
@@ -2271,6 +2245,177 @@ body[data-page=board] .page {
 }
 .comment-editor .wys-editor .ProseMirror {
   min-height: 68px;
+}
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.comment-empty {
+  padding: 14px 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.comment-item {
+  display: block;
+}
+.comment-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.comment-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+}
+.comment-author:hover .comment-name {
+  color: var(--primary);
+}
+.comment-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reply-to {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.comment-body {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--text);
+  word-break: break-word;
+}
+.comment-body > :first-child {
+  margin-top: 0;
+}
+.comment-body > :last-child {
+  margin-bottom: 0;
+}
+.comment-body img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+.comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.comment-time {
+  color: var(--text-2);
+}
+.comment-action {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.comment-action:hover {
+  color: var(--primary);
+}
+.comment-danger:hover {
+  color: var(--danger);
+}
+.comment-reply-box {
+  margin: 10px 0 2px;
+}
+.comment-reply-box:empty {
+  display: none;
+}
+.comment-replies {
+  margin-top: 8px;
+}
+.comment-replies:empty {
+  display: none;
+}
+.replies-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.replies-more:hover {
+  text-decoration: underline;
+}
+.replies-arrow {
+  font-size: 15px;
+  line-height: 1;
+}
+.reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.reply-list:empty {
+  display: none;
+}
+.reply-pager:empty {
+  display: none;
+}
+.reply-item {
+  display: block;
+}
+.reply-list .comment-head {
+  margin-bottom: 4px;
+}
+.reply-list .comment-body {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.reply-list .comment-meta {
+  margin-top: 2px;
+  gap: 14px;
+}
+.reply-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.reply-page {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.reply-page:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.reply-page.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.reply-page:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .attach-list {
   display: flex;
@@ -2369,10 +2514,6 @@ body[data-page=board] .page {
 }
 .checklist-items {
   max-height: 240px;
-  overflow-y: auto;
-}
-.comment-list {
-  max-height: 400px;
   overflow-y: auto;
 }
 
