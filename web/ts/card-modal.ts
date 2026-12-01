@@ -17,6 +17,7 @@ let milestones: MilestoneDto[] = [];
 let versions: VersionDto[] = [];
 let currentUserId = 0;
 let currentDescEditor: WysiwygEditor | null = null;
+let currentCommentEditor: WysiwygEditor | null = null;
 
 export function getOpenCardId(): number | null {
   return currentCardId;
@@ -39,6 +40,8 @@ export async function openCardDetail(cardId: number): Promise<void> {
     onClose: () => {
       currentDescEditor?.destroy();
       currentDescEditor = null;
+      currentCommentEditor?.destroy();
+      currentCommentEditor = null;
       currentCardId = null;
       detail = null;
     },
@@ -464,8 +467,13 @@ function buildComments(d: CardDetail): HTMLElement {
   sec.append(list);
 
   const editor = el('div', { class: 'comment-editor' });
-  const ta = el('textarea', { class: 'input', rows: '3', placeholder: '输入评论，支持 Markdown；可直接粘贴图片上传' });
-  ta.addEventListener('paste', async (e: ClipboardEvent) => {
+
+  // 评论区同样是所见即所得编辑器（与描述一致）：输入即排版，提交时转回 Markdown 入库
+  currentCommentEditor?.destroy();
+  const wys = createWysiwygEditor({ placeholder: '输入评论，支持 Markdown 格式；可直接粘贴图片' });
+  currentCommentEditor = wys;
+
+  wys.root.addEventListener('paste', async (e: ClipboardEvent) => {
     const files = e.clipboardData?.files;
     if (!files || !files.length) return;
     if (!Array.from(files).some((f) => f.type.startsWith('image/'))) return;
@@ -476,22 +484,23 @@ function buildComments(d: CardDetail): HTMLElement {
         const fd = new FormData();
         fd.append('file', f);
         const a = await api<{ id: number; fileName: string }>(`/cards/${currentCardId}/attachments`, { method: 'POST', form: fd });
-        ta.value += (ta.value ? '\n' : '') + `![${a.fileName}](/api/attachments/${a.id}/download)`;
+        wys.editor.chain().focus().setImage({ src: `/api/attachments/${a.id}/download?inline=1`, alt: a.fileName }).run();
         toast('图片已上传并插入评论', 'success');
       } catch (err) {
         toast(errMsg(err), 'error');
       }
     }
   });
+
   const hint = el('div', { class: 'muted field-hint', text: 'Ctrl+Enter 提交' });
   const submit = el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: '评论' });
   async function post(): Promise<void> {
-    const v = ta.value.trim();
+    const v = wys.getMarkdown().trim();
     if (!v) return;
     submit.disabled = true;
     try {
       await api(`/cards/${currentCardId}/comments`, { method: 'POST', body: { content: v } });
-      ta.value = '';
+      wys.editor.commands.clearContent(true);
       notifyCardChanged();
       await refreshOpenCard();
     } catch (e) {
@@ -499,13 +508,16 @@ function buildComments(d: CardDetail): HTMLElement {
     }
     submit.disabled = false;
   }
-  ta.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void post();
+  wys.root.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      void post();
+    }
   });
   submit.addEventListener('click', () => void post());
   const actions = el('div', { class: 'modal-actions' });
   actions.append(submit);
-  editor.append(ta, hint, actions);
+  editor.append(wys.root, hint, actions);
   sec.append(editor);
   return sec;
 }
@@ -526,6 +538,19 @@ function buildCommentRow(c: CommentDto): HTMLElement {
 
 // ============ 附件 ============
 
+/** 可在浏览器内直接预览的类型（与后端 inline 白名单保持一致） */
+function isPreviewable(mime: string, fileName: string): boolean {
+  const m = (mime || '').toLowerCase();
+  if (
+    ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp', 'image/avif', 'image/x-icon', 'application/pdf', 'text/plain'].includes(m) ||
+    m.startsWith('video/') ||
+    m.startsWith('audio/')
+  ) {
+    return true;
+  }
+  return /\.(png|jpe?g|gif|webp|bmp|avif|ico|pdf|txt|log|md|mp4|webm|mp3|wav|ogg)$/i.test(fileName || '');
+}
+
 function buildAttachments(d: CardDetail): HTMLElement {
   const sec = el('section', { class: 'cd-section' });
   sec.append(el('h4', { class: 'cd-section-title', text: `附件（${d.attachments.length}）` }));
@@ -533,7 +558,21 @@ function buildAttachments(d: CardDetail): HTMLElement {
   const list = el('div', { class: 'attach-list' });
   for (const a of d.attachments) {
     const row = el('div', { class: 'attach-row' });
-    const link = el('a', { class: 'attach-name', href: `/api/attachments/${a.id}/download`, text: a.fileName });
+    // 点击文件名 = 新窗口预览（inline），下载是单独的按钮
+    const name = el('a', {
+      class: 'attach-name',
+      href: `/api/attachments/${a.id}/download${isPreviewable(a.mimeType, a.fileName) ? '?inline=1' : ''}`,
+      target: '_blank',
+      rel: 'noopener',
+      text: a.fileName,
+      title: isPreviewable(a.mimeType, a.fileName) ? '点击预览' : '点击下载',
+    });
+    const dl = el('a', {
+      class: 'btn btn-ghost btn-sm attach-download',
+      href: `/api/attachments/${a.id}/download`,
+      text: '下载',
+      title: '下载附件',
+    });
     const del = el('button', { class: 'btn-icon', type: 'button', text: '✕', title: '删除附件' });
     del.addEventListener('click', async () => {
       if (!(await confirmDialog('删除该附件？', { danger: true }))) return;
@@ -545,7 +584,7 @@ function buildAttachments(d: CardDetail): HTMLElement {
         toast(errMsg(e), 'error');
       }
     });
-    row.append(link, el('span', { class: 'muted', text: fmtSize(a.fileSize) }), el('span', { class: 'muted', text: a.uploaderName + ' · ' + timeAgo(a.createdAt) }), del);
+    row.append(name, dl, el('span', { class: 'muted', text: fmtSize(a.fileSize) }), el('span', { class: 'muted', text: a.uploaderName + ' · ' + timeAgo(a.createdAt) }), del);
     list.append(row);
   }
   sec.append(list);
