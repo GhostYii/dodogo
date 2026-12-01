@@ -50,12 +50,17 @@
       const t = csrfToken();
       if (t) headers["X-CSRF-Token"] = t;
     }
-    const res = await fetch("/api" + path, {
-      method,
-      headers,
-      body,
-      credentials: "same-origin"
-    });
+    let res;
+    try {
+      res = await fetch("/api" + path, {
+        method,
+        headers,
+        body,
+        credentials: "same-origin"
+      });
+    } catch {
+      throw new ApiError(-1, "\u8BF7\u6C42\u5931\u8D25\uFF1A\u8FDE\u63A5\u4E2D\u65AD\uFF0C\u53EF\u80FD\u662F\u6587\u4EF6\u8FC7\u5927\u6216\u7F51\u7EDC\u5F02\u5E38", 0);
+    }
     if (res.status === 401) {
       const page = document.body.dataset.page;
       if (page !== "login" && page !== "register" && page !== "setup") {
@@ -24013,12 +24018,17 @@ img.ProseMirror-separator {
     const avatarBox = el("div", { class: "profile-avatar" });
     avatarBox.append(avatar(me, "lg"));
     avatarRow.append(avatarBox);
-    const fileInput = el("input", { type: "file", accept: "image/*", hidden: "true" });
+    const fileInput = el("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp,image/bmp,image/x-icon,.ico", hidden: "true" });
     const avatarBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u66F4\u6362\u5934\u50CF" });
     avatarBtn.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", async () => {
       const f = fileInput.files?.[0];
       if (!f) return;
+      if (f.size > 10 * 1024 * 1024) {
+        toast("\u5934\u50CF\u56FE\u7247\u4E0D\u80FD\u8D85\u8FC7 10MB", "error");
+        fileInput.value = "";
+        return;
+      }
       const fd = new FormData();
       fd.append("file", f);
       try {
@@ -25549,11 +25559,16 @@ img.ProseMirror-separator {
     iconRow.append(iconPreview);
     const iconActions = el("div", { class: "settings-icon-actions" });
     const upBtn = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u4E0A\u4F20\u56FE\u7247\u56FE\u6807" });
-    const fileInput = el("input", { type: "file", accept: "image/*", hidden: "true" });
+    const fileInput = el("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp,image/bmp,image/x-icon,.ico", hidden: "true" });
     upBtn.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", async () => {
       const f = fileInput.files?.[0];
       if (!f) return;
+      if (f.size > 10 * 1024 * 1024) {
+        toast("\u56FE\u6807\u4E0D\u80FD\u8D85\u8FC7 10MB", "error");
+        fileInput.value = "";
+        return;
+      }
       try {
         const fd = new FormData();
         fd.append("file", f);
