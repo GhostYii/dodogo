@@ -23046,6 +23046,7 @@ img.ProseMirror-separator {
   var versions = [];
   var currentUserId = 0;
   var currentDescEditor = null;
+  var currentCommentEditor = null;
   function getOpenCardId() {
     return currentCardId;
   }
@@ -23064,6 +23065,8 @@ img.ProseMirror-separator {
       onClose: () => {
         currentDescEditor?.destroy();
         currentDescEditor = null;
+        currentCommentEditor?.destroy();
+        currentCommentEditor = null;
         currentCardId = null;
         detail = null;
       }
@@ -23431,8 +23434,10 @@ img.ProseMirror-separator {
     for (const c of d.comments) list2.append(buildCommentRow(c));
     sec.append(list2);
     const editor = el("div", { class: "comment-editor" });
-    const ta2 = el("textarea", { class: "input", rows: "3", placeholder: "\u8F93\u5165\u8BC4\u8BBA\uFF0C\u652F\u6301 Markdown\uFF1B\u53EF\u76F4\u63A5\u7C98\u8D34\u56FE\u7247\u4E0A\u4F20" });
-    ta2.addEventListener("paste", async (e) => {
+    currentCommentEditor?.destroy();
+    const wys = createWysiwygEditor({ placeholder: "\u8F93\u5165\u8BC4\u8BBA\uFF0C\u652F\u6301 Markdown \u683C\u5F0F\uFF1B\u53EF\u76F4\u63A5\u7C98\u8D34\u56FE\u7247" });
+    currentCommentEditor = wys;
+    wys.root.addEventListener("paste", async (e) => {
       const files = e.clipboardData?.files;
       if (!files || !files.length) return;
       if (!Array.from(files).some((f) => f.type.startsWith("image/"))) return;
@@ -23443,7 +23448,7 @@ img.ProseMirror-separator {
           const fd = new FormData();
           fd.append("file", f);
           const a = await api(`/cards/${currentCardId}/attachments`, { method: "POST", form: fd });
-          ta2.value += (ta2.value ? "\n" : "") + `![${a.fileName}](/api/attachments/${a.id}/download)`;
+          wys.editor.chain().focus().setImage({ src: `/api/attachments/${a.id}/download?inline=1`, alt: a.fileName }).run();
           toast("\u56FE\u7247\u5DF2\u4E0A\u4F20\u5E76\u63D2\u5165\u8BC4\u8BBA", "success");
         } catch (err) {
           toast(errMsg(err), "error");
@@ -23453,12 +23458,12 @@ img.ProseMirror-separator {
     const hint = el("div", { class: "muted field-hint", text: "Ctrl+Enter \u63D0\u4EA4" });
     const submit = el("button", { class: "btn btn-primary btn-sm", type: "button", text: "\u8BC4\u8BBA" });
     async function post() {
-      const v = ta2.value.trim();
+      const v = wys.getMarkdown().trim();
       if (!v) return;
       submit.disabled = true;
       try {
         await api(`/cards/${currentCardId}/comments`, { method: "POST", body: { content: v } });
-        ta2.value = "";
+        wys.editor.commands.clearContent(true);
         notifyCardChanged();
         await refreshOpenCard();
       } catch (e) {
@@ -23466,13 +23471,16 @@ img.ProseMirror-separator {
       }
       submit.disabled = false;
     }
-    ta2.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void post();
+    wys.root.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        void post();
+      }
     });
     submit.addEventListener("click", () => void post());
     const actions = el("div", { class: "modal-actions" });
     actions.append(submit);
-    editor.append(ta2, hint, actions);
+    editor.append(wys.root, hint, actions);
     sec.append(editor);
     return sec;
   }
@@ -23489,13 +23497,33 @@ img.ProseMirror-separator {
     row.append(main);
     return row;
   }
+  function isPreviewable(mime, fileName) {
+    const m = (mime || "").toLowerCase();
+    if (["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/avif", "image/x-icon", "application/pdf", "text/plain"].includes(m) || m.startsWith("video/") || m.startsWith("audio/")) {
+      return true;
+    }
+    return /\.(png|jpe?g|gif|webp|bmp|avif|ico|pdf|txt|log|md|mp4|webm|mp3|wav|ogg)$/i.test(fileName || "");
+  }
   function buildAttachments(d) {
     const sec = el("section", { class: "cd-section" });
     sec.append(el("h4", { class: "cd-section-title", text: `\u9644\u4EF6\uFF08${d.attachments.length}\uFF09` }));
     const list2 = el("div", { class: "attach-list" });
     for (const a of d.attachments) {
       const row = el("div", { class: "attach-row" });
-      const link = el("a", { class: "attach-name", href: `/api/attachments/${a.id}/download`, text: a.fileName });
+      const name = el("a", {
+        class: "attach-name",
+        href: `/api/attachments/${a.id}/download${isPreviewable(a.mimeType, a.fileName) ? "?inline=1" : ""}`,
+        target: "_blank",
+        rel: "noopener",
+        text: a.fileName,
+        title: isPreviewable(a.mimeType, a.fileName) ? "\u70B9\u51FB\u9884\u89C8" : "\u70B9\u51FB\u4E0B\u8F7D"
+      });
+      const dl = el("a", {
+        class: "btn btn-ghost btn-sm attach-download",
+        href: `/api/attachments/${a.id}/download`,
+        text: "\u4E0B\u8F7D",
+        title: "\u4E0B\u8F7D\u9644\u4EF6"
+      });
       const del2 = el("button", { class: "btn-icon", type: "button", text: "\u2715", title: "\u5220\u9664\u9644\u4EF6" });
       del2.addEventListener("click", async () => {
         if (!await confirmDialog("\u5220\u9664\u8BE5\u9644\u4EF6\uFF1F", { danger: true })) return;
@@ -23507,7 +23535,7 @@ img.ProseMirror-separator {
           toast(errMsg(e), "error");
         }
       });
-      row.append(link, el("span", { class: "muted", text: fmtSize(a.fileSize) }), el("span", { class: "muted", text: a.uploaderName + " \xB7 " + timeAgo(a.createdAt) }), del2);
+      row.append(name, dl, el("span", { class: "muted", text: fmtSize(a.fileSize) }), el("span", { class: "muted", text: a.uploaderName + " \xB7 " + timeAgo(a.createdAt) }), del2);
       list2.append(row);
     }
     sec.append(list2);

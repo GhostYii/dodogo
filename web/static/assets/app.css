@@ -295,6 +295,10 @@ textarea.input {
   color: var(--text);
   background: var(--surface-2);
 }
+input[type=password]::-ms-reveal,
+input[type=password]::-ms-clear {
+  display: none;
+}
 .autocomplete {
   position: relative;
 }
@@ -876,6 +880,9 @@ textarea.input {
   max-width: 1280px;
   margin: 0 auto;
   padding: 20px 16px 56px;
+}
+body[data-page=board] .page {
+  max-width: none;
 }
 .auth-wrap {
   min-height: 100vh;
@@ -1492,11 +1499,13 @@ textarea.input {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  min-width: max-content;
+  width: 100%;
 }
 .board-col {
   width: 280px;
-  flex-shrink: 0;
+  flex: 1 1 280px;
+  min-width: 250px;
+  max-width: 420px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1741,10 +1750,12 @@ textarea.input {
   justify-content: flex-end;
 }
 .add-col-wrap {
-  flex-shrink: 0;
+  flex: 0 0 280px;
+  min-width: 250px;
+  max-width: 420px;
 }
 .add-col-btn {
-  width: 280px;
+  width: 100%;
   padding: 10px;
   border: 1px dashed var(--border);
   border-radius: var(--radius);
@@ -2254,6 +2265,13 @@ textarea.input {
   flex-direction: column;
   gap: 6px;
 }
+.comment-editor .wys-editor {
+  min-height: 88px;
+  max-height: 240px;
+}
+.comment-editor .wys-editor .ProseMirror {
+  min-height: 68px;
+}
 .attach-list {
   display: flex;
   flex-direction: column;
@@ -2271,6 +2289,9 @@ textarea.input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.attach-download {
+  flex-shrink: 0;
 }
 .attach-row .btn-icon {
   margin-left: auto;
