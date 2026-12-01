@@ -234,6 +234,11 @@ pub struct SearchUsersQuery {
     q: String,
 }
 
+#[derive(Deserialize)]
+pub struct UserInfoQuery {
+    project: Option<String>,
+}
+
 /// 模糊搜索用户（用于添加成员自动匹配 / @提及）。
 pub async fn search_users(
     State(state): State<AppState>,
@@ -260,13 +265,24 @@ pub async fn search_users(
     Ok(ok(items))
 }
 
-/// 查看某用户的公开信息（用于成员个人主页）。
+/// 查看某用户的公开信息（用于成员个人主页 / 头像悬浮卡片）。
+///
+/// 传入 `?project=KEY` 时会额外返回该用户在此项目中的角色与加入时间。
 pub async fn get_user(
     State(state): State<AppState>,
     _user: RequireAuth,
     Path(id): Path<i64>,
+    Query(q): Query<UserInfoQuery>,
 ) -> AppResult<impl IntoResponse> {
     let u = repos::get_user_by_id(&state.pool, id).await?.ok_or(AppError::NotFound)?;
+    let mut project_role: Option<String> = None;
+    let mut project_joined_at: Option<chrono::DateTime<chrono::Utc>> = None;
+    if let Some(key) = q.project.as_deref().map(str::trim).filter(|s| !s.is_empty())
+        && let Some(p) = repos::get_project_by_key(&state.pool, key).await?
+    {
+        project_role = repos::get_member_role(&state.pool, p.id, u.id).await?;
+        project_joined_at = repos::get_member_joined_at(&state.pool, p.id, u.id).await?;
+    }
     Ok(ok(json!({
         "id": u.id,
         "username": u.username,
@@ -274,5 +290,7 @@ pub async fn get_user(
         "avatarPath": u.avatar_path,
         "role": u.role,
         "createdAt": u.created_at,
+        "projectRole": project_role,
+        "projectJoinedAt": project_joined_at,
     })))
 }

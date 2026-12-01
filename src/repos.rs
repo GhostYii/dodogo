@@ -467,6 +467,21 @@ pub async fn get_member_role(pool: &SqlitePool, project_id: i64, user_id: i64) -
     Ok(r)
 }
 
+pub async fn get_member_joined_at(
+    pool: &SqlitePool,
+    project_id: i64,
+    user_id: i64,
+) -> AppResult<Option<chrono::DateTime<Utc>>> {
+    let r = sqlx::query_scalar::<_, chrono::DateTime<Utc>>(
+        "SELECT joined_at FROM project_members WHERE project_id = ? AND user_id = ?",
+    )
+    .bind(project_id)
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(r)
+}
+
 #[derive(sqlx::FromRow)]
 pub struct MemberRow {
     pub user_id: i64,
