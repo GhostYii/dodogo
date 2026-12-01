@@ -276,6 +276,8 @@ pub struct Comment {
     pub card_id: i64,
     pub user_id: i64,
     pub content: String,
+    pub parent_id: Option<i64>,
+    pub reply_to_user_id: Option<i64>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
@@ -289,8 +291,28 @@ pub struct CommentDto {
     pub display_name: String,
     pub avatar_path: Option<String>,
     pub content_html: String,
+    /// 顶级评论为 None；回复为所属顶级评论 id
+    pub parent_id: Option<i64>,
+    /// 回复的目标用户（用于显示「回复 @某人」）
+    pub reply_to_user_id: Option<i64>,
+    pub reply_to_name: Option<String>,
+    /// 该评论下的回复总数（仅顶级评论有意义）
+    pub reply_count: i64,
+    /// 回复数不超过 2 条时直接预加载，避免前端再请求一次
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub replies: Vec<CommentDto>,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+
+/// 评论回复分页结果
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplyPage {
+    pub items: Vec<CommentDto>,
+    pub total: i64,
+    pub page: i64,
+    pub page_size: i64,
 }
 
 // ============ 附件 ============
@@ -680,6 +702,8 @@ pub struct CardDetail {
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
     pub comments: Vec<CommentDto>,
+    /// 评论总数（顶级评论 + 回复）
+    pub comment_count: i64,
     pub checklists: Vec<ChecklistDto>,
     pub attachments: Vec<AttachmentDto>,
     pub activities: Vec<ActivityDto>,

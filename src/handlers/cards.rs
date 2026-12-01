@@ -1,6 +1,6 @@
 //! 卡片与协作内容接口（评论/清单/标签/活动）
 
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::response::IntoResponse;
 use axum::Json;
 use serde::Deserialize;
@@ -27,6 +27,7 @@ pub fn routes() -> axum::Router<AppState> {
         .route("/cards/{id}", axum::routing::delete(delete_card))
         .route("/cards/{id}/comments", post(add_comment))
         .route("/comments/{id}", axum::routing::patch(update_comment).delete(delete_comment))
+        .route("/comments/{id}/replies", get(list_replies))
         .route("/cards/{id}/checklists", post(create_checklist))
         .route("/checklists/{id}", axum::routing::delete(delete_checklist))
         .route("/checklists/{id}/items", post(create_checklist_item))
@@ -192,23 +193,15 @@ async fn assemble_card_detail(state: &AppState, id: i64, user: &crate::middlewar
     };
 
     let comments: Vec<CommentDto> = {
-        let rows = repos::list_comments(&state.pool, id).await?;
+        let rows = repos::list_root_comments(&state.pool, id).await?;
         let mut out = Vec::new();
         for c in rows {
-            let u = repos::get_user_by_id(&state.pool, c.user_id).await?;
-            out.push(CommentDto {
-                id: c.id,
-                user_id: c.user_id,
-                username: u.as_ref().map(|u| u.username.clone()).unwrap_or_else(|| "已删除用户".into()),
-                display_name: u.as_ref().map(|u| u.display_name.clone()).unwrap_or_else(|| "已删除用户".into()),
-                avatar_path: u.as_ref().and_then(|u| u.avatar_path.clone()),
-                content_html: markdown::render(&c.content),
-                created_at: c.created_at,
-                updated_at: c.updated_at,
-            });
+            let reply_count = repos::count_replies(&state.pool, c.id).await?;
+            out.push(build_comment_dto(state, &c, reply_count).await?);
         }
         out
     };
+    let comment_count = repos::count_comments(&state.pool, id).await?;
 
     let checklists: Vec<ChecklistDto> = {
         let rows = repos::list_checklists(&state.pool, id).await?;
@@ -302,6 +295,7 @@ async fn assemble_card_detail(state: &AppState, id: i64, user: &crate::middlewar
         created_at: card.created_at,
         updated_at: card.updated_at,
         comments,
+        comment_count,
         checklists,
         attachments,
         activities,
@@ -492,6 +486,70 @@ async fn delete_card(State(state): State<AppState>, user: RequireAuth, Path(id):
 #[derive(Deserialize)]
 pub struct CommentReq {
     content: String,
+    /// 回复某条评论时传入该评论 id（顶级评论或回复均可，最终都挂到顶级评论下）
+    #[serde(default)]
+    parent_id: Option<i64>,
+}
+
+#[derive(Deserialize)]
+pub struct ReplyQuery {
+    page: Option<i64>,
+    #[serde(default)]
+    page_size: Option<i64>,
+}
+
+/// 组装评论 DTO（含头像、渲染后的 HTML、回复目标昵称、回复数）。
+async fn build_comment_dto(state: &AppState, c: &Comment, reply_count: i64) -> AppResult<CommentDto> {
+    let u = repos::get_user_by_id(&state.pool, c.user_id).await?;
+    let reply_to_name = match c.reply_to_user_id {
+        Some(uid) => repos::get_user_by_id(&state.pool, uid).await?.map(|u| {
+            if u.display_name.trim().is_empty() { u.username } else { u.display_name }
+        }),
+        None => None,
+    };
+    // 回复不超过 2 条时直接带回，前端无需再发一次请求
+    let mut replies = Vec::new();
+    if reply_count > 0 && reply_count <= 2 {
+        for r in repos::list_replies(&state.pool, c.id, 2, 0).await? {
+            let ru = repos::get_user_by_id(&state.pool, r.user_id).await?;
+            let r_reply_to_name = match r.reply_to_user_id {
+                Some(uid) => repos::get_user_by_id(&state.pool, uid).await?.map(|u| {
+                    if u.display_name.trim().is_empty() { u.username } else { u.display_name }
+                }),
+                None => None,
+            };
+            replies.push(CommentDto {
+                id: r.id,
+                user_id: r.user_id,
+                username: ru.as_ref().map(|u| u.username.clone()).unwrap_or_else(|| "已删除用户".into()),
+                display_name: ru.as_ref().map(|u| u.display_name.clone()).unwrap_or_else(|| "已删除用户".into()),
+                avatar_path: ru.as_ref().and_then(|u| u.avatar_path.clone()),
+                content_html: markdown::render(&r.content),
+                parent_id: r.parent_id,
+                reply_to_user_id: r.reply_to_user_id,
+                reply_to_name: r_reply_to_name,
+                reply_count: 0,
+                replies: Vec::new(),
+                created_at: r.created_at,
+                updated_at: r.updated_at,
+            });
+        }
+    }
+    Ok(CommentDto {
+        id: c.id,
+        user_id: c.user_id,
+        username: u.as_ref().map(|u| u.username.clone()).unwrap_or_else(|| "已删除用户".into()),
+        display_name: u.as_ref().map(|u| u.display_name.clone()).unwrap_or_else(|| "已删除用户".into()),
+        avatar_path: u.as_ref().and_then(|u| u.avatar_path.clone()),
+        content_html: markdown::render(&c.content),
+        parent_id: c.parent_id,
+        reply_to_user_id: c.reply_to_user_id,
+        reply_to_name,
+        reply_count,
+        replies,
+        created_at: c.created_at,
+        updated_at: c.updated_at,
+    })
 }
 
 async fn add_comment(State(state): State<AppState>, user: RequireAuth, Path(id): Path<i64>, Json(req): Json<CommentReq>) -> AppResult<impl IntoResponse> {
@@ -500,10 +558,39 @@ async fn add_comment(State(state): State<AppState>, user: RequireAuth, Path(id):
     if req.content.trim().is_empty() {
         return Err(AppError::Param("评论内容不能为空".into()));
     }
-    let cid = repos::create_comment(&state.pool, id, user.0.id, &req.content).await?;
+    // 回复：只允许回复本卡片下的评论；统一压平到两层（回复的回复挂到同一个顶级评论下）
+    let (parent_id, reply_to_user_id) = match req.parent_id {
+        Some(pid) => {
+            let parent = repos::get_comment(&state.pool, pid).await?.ok_or(AppError::NotFound)?;
+            if parent.card_id != id {
+                return Err(AppError::Param("被回复的评论不属于该卡片".into()));
+            }
+            (Some(parent.parent_id.unwrap_or(parent.id)), Some(parent.user_id))
+        }
+        None => (None, None),
+    };
+    let cid = repos::create_comment(&state.pool, id, user.0.id, &req.content, parent_id, reply_to_user_id).await?;
     services::log_activity(&state, project.id, id, &user.0, "commented", "添加了评论").await.ok();
     state.broadcast(&format!("board:{}", card.board_id), "comment.added", json!({ "cardId": id, "commentId": cid }));
     Ok(ok(json!({ "id": cid })))
+}
+
+/// 某条评论下的回复，10 条一页。
+async fn list_replies(State(state): State<AppState>, user: RequireAuth, Path(id): Path<i64>, Query(q): Query<ReplyQuery>) -> AppResult<impl IntoResponse> {
+    let parent = repos::get_comment(&state.pool, id).await?.ok_or(AppError::NotFound)?;
+    let card = repos::get_card(&state.pool, parent.card_id).await?.ok_or(AppError::NotFound)?;
+    let project = repos::get_project_by_id(&state.pool, card.project_id).await?.ok_or(AppError::NotFound)?;
+    permission::require_member(&state.pool, &project, &user.0).await?;
+
+    let page = q.page.unwrap_or(1).max(1);
+    let page_size = q.page_size.unwrap_or(10).clamp(1, 50);
+    let total = repos::count_replies(&state.pool, id).await?;
+    let rows = repos::list_replies(&state.pool, id, page_size, (page - 1) * page_size).await?;
+    let mut items = Vec::new();
+    for c in rows {
+        items.push(build_comment_dto(&state, &c, 0).await?);
+    }
+    Ok(ok(ReplyPage { items, total, page, page_size }))
 }
 
 async fn update_comment(State(state): State<AppState>, user: RequireAuth, Path(id): Path<i64>, Json(req): Json<CommentReq>) -> AppResult<impl IntoResponse> {

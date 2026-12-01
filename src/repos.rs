@@ -913,14 +913,16 @@ pub async fn get_card_label_ids(pool: &SqlitePool, card_id: i64) -> AppResult<Ve
 
 // ============ 评论 ============
 
-pub async fn create_comment(pool: &SqlitePool, card_id: i64, user_id: i64, content: &str) -> AppResult<i64> {
+pub async fn create_comment(pool: &SqlitePool, card_id: i64, user_id: i64, content: &str, parent_id: Option<i64>, reply_to_user_id: Option<i64>) -> AppResult<i64> {
     let ts = now();
     let id = sqlx::query_scalar::<_, i64>(
-        "INSERT INTO comments (card_id, user_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?) RETURNING id",
+        "INSERT INTO comments (card_id, user_id, content, parent_id, reply_to_user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
     )
     .bind(card_id)
     .bind(user_id)
     .bind(content)
+    .bind(parent_id)
+    .bind(reply_to_user_id)
     .bind(ts)
     .bind(ts)
     .fetch_one(pool)
@@ -936,6 +938,48 @@ pub async fn list_comments(pool: &SqlitePool, card_id: i64) -> AppResult<Vec<Com
     .fetch_all(pool)
     .await?;
     Ok(rows)
+}
+
+/// 顶级评论（不含回复），新的在前（B 站评论区的顺序）。
+pub async fn list_root_comments(pool: &SqlitePool, card_id: i64) -> AppResult<Vec<Comment>> {
+    let rows = sqlx::query_as::<_, Comment>(
+        "SELECT * FROM comments WHERE card_id = ? AND parent_id IS NULL ORDER BY created_at DESC, id DESC",
+    )
+    .bind(card_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows)
+}
+
+/// 某条顶级评论下的回复，按时间正序分页。
+pub async fn list_replies(pool: &SqlitePool, parent_id: i64, limit: i64, offset: i64) -> AppResult<Vec<Comment>> {
+    let rows = sqlx::query_as::<_, Comment>(
+        "SELECT * FROM comments WHERE parent_id = ? ORDER BY created_at, id LIMIT ? OFFSET ?",
+    )
+    .bind(parent_id)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows)
+}
+
+/// 统计某张卡片下所有评论数（顶级 + 回复）。
+pub async fn count_comments(pool: &SqlitePool, card_id: i64) -> AppResult<i64> {
+    let n = sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM comments WHERE card_id = ?")
+        .bind(card_id)
+        .fetch_one(pool)
+        .await?;
+    Ok(n)
+}
+
+/// 统计某条顶级评论下的回复数。
+pub async fn count_replies(pool: &SqlitePool, parent_id: i64) -> AppResult<i64> {
+    let n = sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM comments WHERE parent_id = ?")
+        .bind(parent_id)
+        .fetch_one(pool)
+        .await?;
+    Ok(n)
 }
 
 pub async fn get_comment(pool: &SqlitePool, id: i64) -> AppResult<Option<Comment>> {

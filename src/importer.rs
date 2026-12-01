@@ -323,7 +323,7 @@ pub async fn run(pool: &SqlitePool, uploads_dir: &Path, args: &Args) -> anyhow::
         }
 
         for c in &card.comments {
-            let cid = repos::create_comment(pool, card_id, owner_id, &c.content).await?;
+            let cid = repos::create_comment(pool, card_id, owner_id, &c.content, None, None).await?;
             sqlx::query("UPDATE comments SET created_at = ?, updated_at = ? WHERE id = ?")
                 .bind(c.created_at)
                 .bind(c.created_at)
