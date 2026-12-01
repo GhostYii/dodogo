@@ -97,12 +97,17 @@ async function openProfileModal(): Promise<void> {
   const avatarBox = el('div', { class: 'profile-avatar' });
   avatarBox.append(avatar(me, 'lg'));
   avatarRow.append(avatarBox);
-  const fileInput = el('input', { type: 'file', accept: 'image/*', hidden: 'true' });
+  const fileInput = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp,image/bmp,image/x-icon,.ico', hidden: 'true' });
   const avatarBtn = el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: '更换头像' });
   avatarBtn.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files?.[0];
     if (!f) return;
+    if (f.size > 10 * 1024 * 1024) {
+      toast('头像图片不能超过 10MB', 'error');
+      fileInput.value = '';
+      return;
+    }
     const fd = new FormData();
     fd.append('file', f);
     try {

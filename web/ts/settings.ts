@@ -64,11 +64,16 @@ async function loadBasic(projectKey: string): Promise<void> {
 
   const iconActions = el('div', { class: 'settings-icon-actions' });
   const upBtn = el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: '上传图片图标' });
-  const fileInput = el('input', { type: 'file', accept: 'image/*', hidden: 'true' });
+  const fileInput = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp,image/bmp,image/x-icon,.ico', hidden: 'true' });
   upBtn.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', async () => {
     const f = fileInput.files?.[0];
     if (!f) return;
+    if (f.size > 10 * 1024 * 1024) {
+      toast('图标不能超过 10MB', 'error');
+      fileInput.value = '';
+      return;
+    }
     try {
       const fd = new FormData();
       fd.append('file', f);

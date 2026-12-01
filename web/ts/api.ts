@@ -51,12 +51,19 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
     if (t) headers['X-CSRF-Token'] = t;
   }
 
-  const res = await fetch('/api' + path, {
-    method,
-    headers,
-    body,
-    credentials: 'same-origin',
-  });
+  let res: Response;
+  try {
+    res = await fetch('/api' + path, {
+      method,
+      headers,
+      body,
+      credentials: 'same-origin',
+    });
+  } catch {
+    // fetch 在网络层失败时只会给出 TypeError: Failed to fetch（上传中断、超过服务器上限等），
+    // 这里换成可读的提示，避免界面直接显示英文报错。
+    throw new ApiError(-1, '请求失败：连接中断，可能是文件过大或网络异常', 0);
+  }
 
   if (res.status === 401) {
     const page = document.body.dataset.page;
