@@ -36,7 +36,12 @@ pub fn generate_token() -> String {
 
 /// SHA-256 哈希（hex）。
 pub fn sha256_hex(input: &str) -> String {
-    let digest = Sha256::digest(input.as_bytes());
+    sha256_hex_bytes(input.as_bytes())
+}
+
+/// SHA-256 哈希（hex），输入按原始字节计算（二进制文件不可先转字符串，否则会丢失字节）。
+pub fn sha256_hex_bytes(input: &[u8]) -> String {
+    let digest = Sha256::digest(input);
     hex::encode(digest)
 }
 

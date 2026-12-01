@@ -68,7 +68,7 @@ async fn upload_attachment(
             }
             let ext = file_name.rsplit('.').next().unwrap_or("bin").to_lowercase();
             let safe_ext: String = ext.chars().filter(|c| c.is_alphanumeric()).take(10).collect();
-            let hash = crate::crypto::sha256_hex(&String::from_utf8_lossy(&data));
+            let hash = crate::crypto::sha256_hex_bytes(&data);
             // 以内容哈希命名（无日期前缀），同一份内容始终映射到同一路径，磁盘全局去重
             let rel = format!("uploads/{}.{}", hash, safe_ext);
             // 数据库去重：同一卡片内已存在相同内容则复用，不再建副本
