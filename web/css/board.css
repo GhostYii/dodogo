@@ -12,9 +12,12 @@
 }
 
 .board-col {
-  /* 列宽自适应：窗口越宽列越宽，窗口变窄时先收缩到 180px 再横向滚动 */
-  flex: 1 1 240px;
-  min-width: 180px;
+  /* 列宽固定 280px，不随窗口变宽而拉伸（水平方向不作铺满要求）；
+     窗口变窄时可收缩到 200px，再窄才在 #board-scroll 内横向滚动 */
+  width: 280px;
+  flex: 0 1 280px;
+  min-width: 200px;
+  max-width: 280px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
