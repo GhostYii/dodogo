@@ -1,8 +1,17 @@
-﻿# DoDoGo Release 打包脚本（Windows）
+# DoDoGo Release 打包脚本（Windows）
 # 产出：release/dodogo-v<version>-windows-x64.zip（含 SHA256 校验）
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $version = (Get-Content "$root\Cargo.toml" | Select-String '^version\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+
+# 桌面客户端是独立 crate，版本号跟随主包（窗口标题与 exe 版本资源都取自它）
+$desktopToml = "$root\desktop\Cargo.toml"
+$desktopText = [System.IO.File]::ReadAllText($desktopToml)
+$patched = [regex]::Replace($desktopText, '(?m)^version\s*=\s*"[^"]+"', "version = `"$version`"", 1)
+if ($patched -ne $desktopText) {
+  [System.IO.File]::WriteAllText($desktopToml, $patched, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host "  桌面客户端版本号同步为 $version"
+}
 
 Write-Host "==> 1/5 构建前端静态资源"
 Push-Location "$root\web"
