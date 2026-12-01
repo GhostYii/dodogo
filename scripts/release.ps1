@@ -57,7 +57,8 @@ $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
 
 ## 运行方式
 
-- **桌面客户端**：双击 `dodogo-desktop.exe`（自动启动服务并打开应用窗口，关闭窗口即停止服务）
+- **桌面客户端**：双击 `dodogo-desktop.exe`。关闭窗口不会退出，程序驻留在系统托盘（任务栏通知区域）；
+  右键托盘图标可「打开 DoDoGo」或「退出」，退出时会一并结束后端服务。
 - **网页版**：`dodogo.exe --config config.toml`，然后浏览器访问 http://127.0.0.1:8080
 
 ## 管理员账号注册
