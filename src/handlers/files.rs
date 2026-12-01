@@ -1,9 +1,9 @@
 //! 附件与头像上传/下载接口
 
 use axum::body::Body;
-use axum::extract::{Multipart, Path, State};
+use axum::extract::{Multipart, Path, Query, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE};
-use axum::http::HeaderValue;
+use axum::http::{HeaderName, HeaderValue};
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
@@ -111,7 +111,37 @@ async fn delete_attachment(State(state): State<AppState>, user: RequireAuth, Pat
     Ok(crate::response::ok_empty())
 }
 
-async fn download_attachment(State(state): State<AppState>, user: RequireAuth, Path(id): Path<i64>) -> AppResult<Response> {
+/// 下载接口的查询参数：`?inline=1` 表示「在浏览器里预览」而不是下载。
+#[derive(Debug, Default, serde::Deserialize)]
+struct DownloadQuery {
+    #[serde(default)]
+    inline: Option<String>,
+}
+
+/// 允许直接在浏览器内渲染的 MIME 白名单。
+/// 注意刻意排除 text/html、image/svg+xml 等可携带脚本的类型，避免预览变成存储型 XSS。
+fn inline_safe(mime: &str) -> bool {
+    const SAFE: [&str; 9] = [
+        "image/png",
+        "image/jpeg",
+        "image/gif",
+        "image/webp",
+        "image/bmp",
+        "image/avif",
+        "image/x-icon",
+        "application/pdf",
+        "text/plain",
+    ];
+    let base = mime.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+    SAFE.contains(&base.as_str()) || base.starts_with("video/") || base.starts_with("audio/")
+}
+
+async fn download_attachment(
+    State(state): State<AppState>,
+    user: RequireAuth,
+    Path(id): Path<i64>,
+    Query(q): Query<DownloadQuery>,
+) -> AppResult<Response> {
     let a = repos::get_attachment(&state.pool, id).await?.ok_or(AppError::NotFound)?;
     let card = repos::get_card(&state.pool, a.card_id).await?.ok_or(AppError::NotFound)?;
     let project = repos::get_project_by_id(&state.pool, card.project_id).await?.ok_or(AppError::NotFound)?;
@@ -123,12 +153,18 @@ async fn download_attachment(State(state): State<AppState>, user: RequireAuth, P
     } else {
         a.mime_type.clone()
     };
+    // 附件默认下载；带 ?inline=1 且类型安全时改为浏览器内联预览（新窗口打开）
+    let want_inline = matches!(q.inline.as_deref(), Some("1") | Some("true") | Some("yes"));
+    let preview = want_inline && inline_safe(&mime);
+    let kind = if preview { "inline" } else { "attachment" };
     let mut resp = Response::new(Body::from(bytes));
     resp.headers_mut().insert(CONTENT_TYPE, HeaderValue::from_str(&mime).unwrap_or_else(|_| HeaderValue::from_static("application/octet-stream")));
-    let disp = format!("attachment; filename=\"{}\"", a.file_name.replace('"', ""));
+    let disp = format!("{}; filename=\"{}\"", kind, a.file_name.replace('"', ""));
     if let Ok(v) = HeaderValue::from_str(&disp) {
         resp.headers_mut().insert(CONTENT_DISPOSITION, v);
     }
+    // 上传内容可能被 MIME 嗅探成 HTML 执行，统一禁止嗅探
+    resp.headers_mut().insert(HeaderName::from_static("x-content-type-options"), HeaderValue::from_static("nosniff"));
     Ok(resp)
 }
 
