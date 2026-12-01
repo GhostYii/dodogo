@@ -1,6 +1,6 @@
 [package]
 name = "dodogo"
-version = "0.7.1"
+version = "0.7.2"
 edition = "2024"
 
 [workspace]
@@ -40,3 +40,6 @@ tracing = "0.1.44"
 tracing-appender = "0.2.5"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 uuid = { version = "1.24.1", features = ["v4"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"

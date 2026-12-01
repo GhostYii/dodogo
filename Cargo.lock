@@ -952,7 +952,7 @@ dependencies = [
 
 [[package]]
 name = "dodogo"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "aes-gcm",
  "ammonia",
@@ -987,11 +987,12 @@ dependencies = [
  "tracing-appender",
  "tracing-subscriber",
  "uuid",
+ "winres",
 ]
 
 [[package]]
 name = "dodogo-desktop"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "image",
  "tao",
