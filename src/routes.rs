@@ -1,5 +1,6 @@
 //! 路由装配
 
+use axum::extract::DefaultBodyLimit;
 use axum::extract::{Path, Query, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::http::{HeaderValue, StatusCode};
@@ -23,6 +24,9 @@ use crate::state::AppState;
 struct StaticAssets;
 
 pub fn build(state: AppState) -> Router {
+    // axum 默认请求体上限只有 2MB，附件/头像/项目图标都会因此失败（浏览器表现为 Failed to fetch）。
+    // 统一放宽到 upload.max_file_mb，具体类型的大小限制仍由各 handler 自行判断。
+    let max_body = state.config.upload.max_file_mb.max(1) * 1024 * 1024;
     let api = Router::new()
         .merge(crate::handlers::boards::routes())
         .merge(crate::handlers::cards::routes())
@@ -46,6 +50,7 @@ pub fn build(state: AppState) -> Router {
         .nest("/api", api)
         .merge(crate::handlers::pages::routes())
         .route("/static/{*path}", get(static_asset))
+        .layer(DefaultBodyLimit::max(max_body))
         .layer(axum::middleware::from_fn_with_state(
             state.clone(),
             crate::middleware::csrf_mw,
