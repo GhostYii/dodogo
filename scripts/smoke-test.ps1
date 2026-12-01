@@ -1,4 +1,4 @@
-# DoDoGo 冒烟测试：启动服务 → 注册 → 登录 → 建项目 → 建卡 → 移动 → 搜索 → 健康检查
+﻿# DoDoGo 冒烟测试：启动服务 → 注册 → 登录 → 建项目 → 建卡 → 移动 → 搜索 → 健康检查
 # 用法：.\scripts\smoke-test.ps1
 param(
     [string]$BaseUrl = "http://127.0.0.1:8080",

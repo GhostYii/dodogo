@@ -1,4 +1,4 @@
-# Windows 安装脚本：将 DoDoGo 安装为服务（NSSM）
+﻿# Windows 安装脚本：将 DoDoGo 安装为服务（NSSM）
 # 用法：.\install-windows.ps1 [-InstallDir C:\dodogo]
 param(
     [string]$InstallDir = "C:\dodogo"

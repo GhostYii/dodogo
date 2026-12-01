@@ -1,4 +1,4 @@
-# 构建脚本：前端静态资源 + 后端 release 二进制
+﻿# 构建脚本：前端静态资源 + 后端 release 二进制
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 

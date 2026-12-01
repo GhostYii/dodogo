@@ -1,4 +1,4 @@
-# DoDoGo Release 打包脚本（Windows）
+﻿# DoDoGo Release 打包脚本（Windows）
 # 产出：release/dodogo-v<version>-windows-x64.zip（含 SHA256 校验）
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
