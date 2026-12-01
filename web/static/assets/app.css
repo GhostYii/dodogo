@@ -881,8 +881,31 @@ input[type=password]::-ms-clear {
   margin: 0 auto;
   padding: 20px 16px 56px;
 }
+body[data-page=board] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+body[data-page=board] > .topbar {
+  flex: 0 0 auto;
+}
 body[data-page=board] .page {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   max-width: none;
+  margin: 0;
+  padding: 12px 16px 10px;
+  display: flex;
+  flex-direction: column;
+}
+body[data-page=board] .page > * {
+  flex: 0 0 auto;
+}
+body[data-page=board] #board-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .auth-wrap {
   min-height: 100vh;
@@ -1492,26 +1515,26 @@ body[data-page=board] .page {
 
 /* css/board.css */
 .board-scroll {
-  overflow-x: auto;
-  padding: 4px 2px 12px;
+  overflow: auto;
+  padding: 4px 2px 8px;
 }
 .board {
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
+  height: 100%;
 }
 .board-col {
-  width: 280px;
-  flex: 1 1 280px;
-  min-width: 250px;
-  max-width: 420px;
+  flex: 1 1 240px;
+  min-width: 180px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 190px);
+  min-height: 0;
+  overflow: hidden;
 }
 .col-head {
   display: flex;
@@ -1750,19 +1773,18 @@ body[data-page=board] .page {
   justify-content: flex-end;
 }
 .add-col-wrap {
-  flex: 0 0 280px;
-  min-width: 250px;
-  max-width: 420px;
+  flex: 0 0 auto;
+  align-self: flex-start;
 }
 .add-col-btn {
-  width: 100%;
-  padding: 10px;
+  padding: 10px 16px;
   border: 1px dashed var(--border);
   border-radius: var(--radius);
   background: none;
   color: var(--text-2);
   font-size: 14px;
   font-family: var(--font);
+  white-space: nowrap;
   cursor: pointer;
 }
 .add-col-btn:hover {
