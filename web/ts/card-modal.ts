@@ -6,6 +6,7 @@ import { toast } from './toast';
 import { openModal, closeModal, confirmDialog, promptDialog } from './modal';
 import { mdToHtml } from './markdown';
 import { createWysiwygEditor, type WysiwygEditor } from './editor';
+import { attachUserCard } from './user-card';
 import type { CardDetail, LabelDto, AssigneeDto, MemberDto, MilestoneDto, VersionDto, CommentDto, ReplyPage, AttachmentDto, ActivityDto, GitCommitDto } from './types';
 
 let currentCardId: number | null = null;
@@ -532,11 +533,12 @@ function createCommentEditor(opts: {
   return { el: wrap, wys, focus: () => wys.focus(), destroy: () => wys.destroy() };
 }
 
-/** 评论作者（头像 + 昵称，点击进入成员主页） */
+/** 评论作者（头像 + 昵称，点击进入成员主页；悬停显示用户卡片） */
 function commentAuthor(c: CommentDto, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'): HTMLElement {
   const a = el('a', { class: 'user-link comment-author', href: `/users/${c.userId}` });
   a.append(avatar({ id: c.userId, avatarPath: c.avatarPath, displayName: c.displayName, username: c.username }, size));
   a.append(el('span', { class: 'comment-name', text: (c.displayName || c.username || '?').trim() }));
+  attachUserCard(a, c.userId);
   return a;
 }
 

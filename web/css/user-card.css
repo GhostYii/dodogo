@@ -1,0 +1,67 @@
+/* ============ 用户悬浮卡片（参考 bilibili 用户卡片） ============ */
+
+.user-card {
+  position: fixed;
+  z-index: 400;
+  width: 300px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: user-card-in 0.12s ease-out;
+}
+
+@keyframes user-card-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.uc-head { display: flex; align-items: center; gap: 10px; }
+.uc-head-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.uc-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uc-username {
+  font-size: 12px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uc-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.uc-badge {
+  font-size: 11px;
+  line-height: 18px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.uc-badge-project {
+  background: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.uc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+.uc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; }
+.uc-label { color: var(--text-2); }
+.uc-value { color: var(--text); }
