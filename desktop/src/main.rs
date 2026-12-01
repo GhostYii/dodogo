@@ -14,7 +14,7 @@
 //! 另外两点：
 //! - **单实例**：用本地回环端口做互斥，重复启动时把已有窗口唤到前台后直接退出，
 //!   不会出现两个窗口 / 两个后端。
-//! - **记住窗口**：退出或收起时把窗口大小与位置写到 `data/window.txt`，下次启动还原
+//! - **记住窗口**：退出或收起时把窗口大小与位置写到 `data/window.ini`，下次启动还原
 //!   （位置会先校验是否落在某个显示器内，避免换显示器后窗口跑到屏幕外）。
 
 // release 构建不显示控制台窗口（debug 保留，便于看报错）
@@ -217,7 +217,7 @@ fn activate_existing() -> bool {
 }
 
 // ---------------------------------------------------------------------------
-// 记住窗口大小与位置：退出（或收起托盘）时写 data/window.txt，下次启动还原。
+// 记住窗口大小与位置：退出（或收起托盘）时写 data/window.ini，下次启动还原。
 // ---------------------------------------------------------------------------
 
 const DEFAULT_W: u32 = 1280;
@@ -250,7 +250,7 @@ struct Geom {
 
 fn geom_path() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    Some(exe.parent()?.join("data").join("window.txt"))
+    Some(exe.parent()?.join("data").join("window.ini"))
 }
 
 fn load_geom() -> Option<Geom> {
