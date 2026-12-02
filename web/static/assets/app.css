@@ -1764,16 +1764,6 @@ body[data-page=board] #board-scroll {
   border-color: var(--primary);
   color: var(--primary);
 }
-.add-card-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.add-card-actions {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-}
 .add-col-wrap {
   flex: 0 0 auto;
   align-self: flex-start;
@@ -2539,6 +2529,50 @@ body[data-page=board] #board-scroll {
 .checklist-items {
   max-height: 240px;
   overflow-y: auto;
+}
+.new-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
+  align-items: start;
+}
+.new-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.new-card-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.new-card-side .field {
+  margin: 0;
+}
+.new-card-desc {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.new-card-labels {
+  max-height: 132px;
+  overflow-y: auto;
+}
+.new-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.new-card-hint {
+  font-size: 12px;
+}
+.new-card-spacer {
+  flex: 1;
+}
+@media (max-width: 720px) {
+  .new-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* css/user-card.css */

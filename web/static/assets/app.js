@@ -24516,6 +24516,141 @@ img.ProseMirror-separator {
     }
   }
 
+  // ts/new-card.ts
+  var PRIORITY_ORDER = ["p1", "p2", "p3", "p0"];
+  function openNewCardDialog(opts) {
+    const titleInput = el("input", {
+      class: "input",
+      type: "text",
+      placeholder: "\u5361\u7247\u6807\u9898\uFF0C\u4F8B\u5982\uFF1A\u91CD\u6784\u9053\u5177\u4E22\u5F03/\u62FE\u53D6\u903B\u8F91",
+      maxlength: "200"
+    });
+    const wys = createWysiwygEditor({ placeholder: "\u8865\u5145\u63CF\u8FF0\uFF08\u53EF\u9009\uFF09\uFF0C\u652F\u6301 Markdown\uFF1B\u53EF\u76F4\u63A5\u7C98\u8D34\u56FE\u7247" });
+    wys.root.classList.add("new-card-desc");
+    const assigneeSel = selectBox(
+      [{ value: "", text: "\u672A\u6307\u6D3E" }, ...opts.members.map((m) => ({ value: String(m.id), text: m.displayName || m.username }))],
+      ""
+    );
+    const prioSel = selectBox(
+      PRIORITY_ORDER.map((p) => ({ value: p, text: `${p.toUpperCase()} \xB7 ${priorityText(p)}` })),
+      "p2"
+    );
+    const startInput = el("input", { class: "input", type: "date" });
+    const dueInput = el("input", { class: "input", type: "date" });
+    const estInput = el("input", { class: "input", type: "number", min: "0", step: "0.5", placeholder: "\u4F8B\u5982 4" });
+    const labelWrap = el("div", { class: "label-picker new-card-labels" });
+    const picked = /* @__PURE__ */ new Set();
+    if (!opts.labels.length) {
+      labelWrap.append(el("span", { class: "muted", text: "\u9879\u76EE\u8FD8\u6CA1\u6709\u6807\u7B7E" }));
+    }
+    for (const l of opts.labels) {
+      const row2 = el("label", { class: "check-row check-row-sm" });
+      const cb = el("input", { type: "checkbox" });
+      cb.addEventListener("change", () => {
+        if (cb.checked) picked.add(l.id);
+        else picked.delete(l.id);
+      });
+      row2.append(cb, el("span", { class: "label-dot", style: `background:${l.color}` }), el("span", { text: l.name }));
+      labelWrap.append(row2);
+    }
+    const msSel = selectBox([{ value: "", text: "\u4E0D\u5173\u8054" }], "");
+    const vSel = selectBox([{ value: "", text: "\u4E0D\u5173\u8054" }], "");
+    void loadMeta2();
+    async function loadMeta2() {
+      const [ms, vs] = await Promise.all([
+        api(`/projects/${opts.projectKey}/milestones`).catch(() => []),
+        api(`/projects/${opts.projectKey}/releases`).catch(() => [])
+      ]);
+      for (const m of ms) msSel.append(el("option", { value: String(m.id), text: m.name }));
+      for (const v of vs) vSel.append(el("option", { value: String(v.id), text: v.name }));
+    }
+    const main = el("div", { class: "new-card-main" });
+    main.append(formField("\u6807\u9898", titleInput), formField("\u63CF\u8FF0", wys.root));
+    const side = el("div", { class: "new-card-side" });
+    side.append(
+      formField("\u6307\u6D3E\u4EBA", assigneeSel),
+      formField("\u4F18\u5148\u7EA7", prioSel),
+      formField("\u5F00\u59CB\u65E5\u671F", startInput),
+      formField("\u622A\u6B62\u65E5\u671F", dueInput),
+      formField("\u4F30\u7B97\u5DE5\u65F6\uFF08\u5C0F\u65F6\uFF09", estInput),
+      formField("\u6807\u7B7E", labelWrap),
+      formField("\u91CC\u7A0B\u7891", msSel),
+      formField("\u7248\u672C", vSel)
+    );
+    const grid = el("div", { class: "new-card-grid" });
+    grid.append(main, side);
+    const foot = el("div", { class: "modal-actions new-card-foot" });
+    const hint = el("span", { class: "muted new-card-hint", text: `${opts.columnName} \xB7 Ctrl/\u2318 + Enter \u5FEB\u901F\u521B\u5EFA` });
+    const cancel = el("button", { class: "btn btn-ghost", type: "button", text: "\u53D6\u6D88" });
+    const ok = el("button", { class: "btn btn-primary", type: "button", text: "\u521B\u5EFA\u5361\u7247" });
+    const spacer = el("span", { class: "new-card-spacer" });
+    foot.append(hint, spacer, cancel, ok);
+    let busy = false;
+    async function submit() {
+      if (busy) return;
+      const title = titleInput.value.trim();
+      if (!title) {
+        toast("\u8BF7\u5148\u586B\u5199\u5361\u7247\u6807\u9898", "error");
+        titleInput.focus();
+        return;
+      }
+      busy = true;
+      ok.disabled = true;
+      ok.textContent = "\u521B\u5EFA\u4E2D\u2026";
+      try {
+        await api(`/columns/${opts.columnId}/cards`, {
+          method: "POST",
+          body: {
+            title,
+            description: wys.getMarkdown(),
+            priority: prioSel.value,
+            assignee_id: assigneeSel.value ? Number(assigneeSel.value) : null,
+            start_date: startInput.value || null,
+            due_date: dueInput.value || null,
+            estimate_hours: estInput.value === "" ? null : Number(estInput.value),
+            milestone_id: msSel.value ? Number(msSel.value) : null,
+            version_id: vSel.value ? Number(vSel.value) : null,
+            label_ids: Array.from(picked)
+          }
+        });
+        closeModal();
+        toast("\u5361\u7247\u5DF2\u521B\u5EFA", "success");
+        await opts.onCreated();
+      } catch (e) {
+        toast(errMsg(e), "error");
+        busy = false;
+        ok.disabled = false;
+        ok.textContent = "\u521B\u5EFA\u5361\u7247";
+      }
+    }
+    cancel.addEventListener("click", () => closeModal());
+    ok.addEventListener("click", () => void submit());
+    titleInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        void submit();
+      }
+    });
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        void submit();
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    openModal({
+      title: `\u65B0\u5EFA\u5361\u7247 \xB7 ${opts.columnName}`,
+      body: grid,
+      footer: foot,
+      width: "880px",
+      onClose: () => {
+        document.removeEventListener("keydown", onKey, true);
+        wys.destroy();
+      }
+    });
+    setTimeout(() => titleInput.focus(), 30);
+  }
+
   // ts/board.ts
   var boardEl = qs("#board");
   var boardId = Number(boardEl?.dataset.boardId || 0);
@@ -24683,7 +24818,7 @@ img.ProseMirror-separator {
     }
     setupDropZone(body, col.id);
     const foot = el("div", { class: "col-foot" });
-    foot.append(buildAddCard(col.id));
+    foot.append(buildAddCard(col));
     colEl.append(head, body, foot);
     return colEl;
   }
@@ -24866,52 +25001,21 @@ img.ProseMirror-separator {
     });
     return node;
   }
-  function buildAddCard(colId) {
+  function buildAddCard(col) {
     const wrap2 = el("div", { class: "add-card" });
     const btn = el("button", { class: "add-card-btn", type: "button", text: "+ \u6DFB\u52A0\u5361\u7247" });
-    const form = el("div", { class: "add-card-form", hidden: "true" });
-    const input = el("input", { class: "input input-sm", type: "text", placeholder: "\u5361\u7247\u6807\u9898\uFF0C\u56DE\u8F66\u8FDE\u7EED\u521B\u5EFA" });
-    const actions = el("div", { class: "add-card-actions" });
-    const ok = el("button", { class: "btn btn-primary btn-sm", type: "button", text: "\u6DFB\u52A0" });
-    const cancel = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u53D6\u6D88" });
-    function show2() {
-      btn.hidden = true;
-      form.hidden = false;
-      input.focus();
-    }
-    function hide() {
-      btn.hidden = false;
-      form.hidden = true;
-      input.value = "";
-    }
-    async function create() {
-      const title = input.value.trim();
-      if (!title) {
-        hide();
-        return;
-      }
-      ok.disabled = true;
-      try {
-        await api(`/columns/${colId}/cards`, { method: "POST", body: { title } });
-        input.value = "";
-        ok.disabled = false;
-        await load();
-        input.focus();
-      } catch (e) {
-        toast(errMsg(e), "error");
-        ok.disabled = false;
-      }
-    }
-    btn.addEventListener("click", show2);
-    cancel.addEventListener("click", hide);
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") void create();
-      else if (e.key === "Escape") hide();
+    btn.title = "\u65B0\u5EFA\u5361\u7247\uFF08\u53EF\u4E00\u6B21\u586B\u5199\u63CF\u8FF0\u3001\u6307\u6D3E\u4EBA\u3001\u4F18\u5148\u7EA7\u7B49\u4FE1\u606F\uFF09";
+    btn.addEventListener("click", () => {
+      openNewCardDialog({
+        projectKey: projectKey3,
+        columnId: col.id,
+        columnName: col.name,
+        members: data?.members ?? [],
+        labels: data?.labels ?? [],
+        onCreated: () => load()
+      });
     });
-    ok.addEventListener("click", () => void create());
-    actions.append(ok, cancel);
-    form.append(input, actions);
-    wrap2.append(btn, form);
+    wrap2.append(btn);
     return wrap2;
   }
   async function promptAddColumn() {
