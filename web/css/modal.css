@@ -372,3 +372,22 @@
 .cd-desc-view { max-height: 320px; overflow-y: auto; }
 .wys-editor { max-height: 400px; overflow-y: auto; }
 .checklist-items { max-height: 240px; overflow-y: auto; }
+
+/* 新建卡片弹窗：左侧标题+描述，右侧属性栏 */
+.new-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 18px;
+  align-items: start;
+}
+.new-card-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.new-card-side { display: flex; flex-direction: column; gap: 10px; }
+.new-card-side .field { margin: 0; }
+.new-card-desc { max-height: 300px; overflow-y: auto; }
+.new-card-labels { max-height: 132px; overflow-y: auto; }
+.new-card-foot { display: flex; align-items: center; gap: 10px; }
+.new-card-hint { font-size: 12px; }
+.new-card-spacer { flex: 1; }
+@media (max-width: 720px) {
+  .new-card-grid { grid-template-columns: minmax(0, 1fr); }
+}

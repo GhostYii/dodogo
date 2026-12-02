@@ -5,6 +5,7 @@ import { el, qs, qsa, esc, avatar, debounce, fmtDate, hexToRgba } from './util';
 import { toast } from './toast';
 import { promptDialog, confirmDialog } from './modal';
 import { openCardDetail, getOpenCardId, refreshOpenCard, priorityBadge } from './card-modal';
+import { openNewCardDialog } from './new-card';
 import type { BoardFull, CardSummary, ColumnDto } from './types';
 
 const boardEl = qs<HTMLElement>('#board');
@@ -207,7 +208,7 @@ function buildColumn(col: ColumnDto): HTMLElement {
   setupDropZone(body, col.id);
 
   const foot = el('div', { class: 'col-foot' });
-  foot.append(buildAddCard(col.id));
+  foot.append(buildAddCard(col));
 
   colEl.append(head, body, foot);
   return colEl;
@@ -414,53 +415,21 @@ function buildCard(card: CardSummary, doneColumn = false): HTMLElement {
   return node;
 }
 
-function buildAddCard(colId: number): HTMLElement {
+function buildAddCard(col: ColumnDto): HTMLElement {
   const wrap = el('div', { class: 'add-card' });
   const btn = el('button', { class: 'add-card-btn', type: 'button', text: '+ 添加卡片' });
-  const form = el('div', { class: 'add-card-form', hidden: 'true' });
-  const input = el('input', { class: 'input input-sm', type: 'text', placeholder: '卡片标题，回车连续创建' });
-  const actions = el('div', { class: 'add-card-actions' });
-  const ok = el('button', { class: 'btn btn-primary btn-sm', type: 'button', text: '添加' });
-  const cancel = el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: '取消' });
-
-  function show(): void {
-    btn.hidden = true;
-    form.hidden = false;
-    input.focus();
-  }
-  function hide(): void {
-    btn.hidden = false;
-    form.hidden = true;
-    input.value = '';
-  }
-  async function create(): Promise<void> {
-    const title = input.value.trim();
-    if (!title) {
-      hide();
-      return;
-    }
-    ok.disabled = true;
-    try {
-      await api(`/columns/${colId}/cards`, { method: 'POST', body: { title } });
-      input.value = '';
-      ok.disabled = false;
-      await load();
-      input.focus(); // 回车快速连续创建
-    } catch (e) {
-      toast(errMsg(e), 'error');
-      ok.disabled = false;
-    }
-  }
-  btn.addEventListener('click', show);
-  cancel.addEventListener('click', hide);
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') void create();
-    else if (e.key === 'Escape') hide();
+  btn.title = '新建卡片（可一次填写描述、指派人、优先级等信息）';
+  btn.addEventListener('click', () => {
+    openNewCardDialog({
+      projectKey,
+      columnId: col.id,
+      columnName: col.name,
+      members: data?.members ?? [],
+      labels: data?.labels ?? [],
+      onCreated: () => load(),
+    });
   });
-  ok.addEventListener('click', () => void create());
-  actions.append(ok, cancel);
-  form.append(input, actions);
-  wrap.append(btn, form);
+  wrap.append(btn);
   return wrap;
 }
 

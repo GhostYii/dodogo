@@ -173,8 +173,6 @@
   cursor: pointer;
 }
 .add-card-btn:hover { border-color: var(--primary); color: var(--primary); }
-.add-card-form { display: flex; flex-direction: column; gap: 6px; }
-.add-card-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
 /* 添加列：紧凑按钮，避免占用一整列宽度导致窄窗口出现横向滚动条 */
 .add-col-wrap { flex: 0 0 auto; align-self: flex-start; }

@@ -57,9 +57,13 @@ pub struct CreateCardReq {
     description: Option<String>,
     priority: Option<String>,
     assignee_id: Option<i64>,
+    start_date: Option<chrono::NaiveDate>,
     due_date: Option<chrono::NaiveDate>,
+    estimate_hours: Option<f64>,
     milestone_id: Option<i64>,
     version_id: Option<i64>,
+    #[serde(default)]
+    label_ids: Vec<i64>,
     #[serde(default)]
     template_id: Option<i64>,
 }
@@ -95,9 +99,9 @@ async fn create_card(State(state): State<AppState>, user: RequireAuth, Path(colu
             description,
             assignee_id: req.assignee_id,
             priority: req.priority.unwrap_or_else(|| "p2".into()),
-            start_date: None,
+            start_date: req.start_date,
             due_date: req.due_date,
-            estimate_hours: None,
+            estimate_hours: req.estimate_hours,
             milestone_id: req.milestone_id,
             version_id: req.version_id,
             position,
@@ -105,6 +109,10 @@ async fn create_card(State(state): State<AppState>, user: RequireAuth, Path(colu
         },
     )
     .await?;
+
+    if !req.label_ids.is_empty() {
+        repos::set_card_labels(&state.pool, id, &req.label_ids).await.ok();
+    }
 
     services::log_activity(&state, project.id, id, &user.0, "created", &format!("创建卡片 {}-{}", project.key, no)).await.ok();
     if let Some(aid) = req.assignee_id
