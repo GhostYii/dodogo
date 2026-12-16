@@ -952,7 +952,7 @@ dependencies = [
 
 [[package]]
 name = "dodogo"
-version = "0.10.2"
+version = "0.10.3"
 dependencies = [
  "aes-gcm",
  "ammonia",
@@ -992,7 +992,7 @@ dependencies = [
 
 [[package]]
 name = "dodogo-desktop"
-version = "0.10.2"
+version = "0.10.3"
 dependencies = [
  "image",
  "tao",
