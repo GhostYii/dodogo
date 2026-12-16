@@ -88,16 +88,16 @@
 /* ---- 页面容器 ---- */
 .page { max-width: 1280px; margin: 0 auto; padding: 20px 16px 56px; }
 
-/* 看板页：铺满可用宽度（列多时需要横向空间，居中限宽会让看板挤在窗口中间） */
-/* 看板页：整页铺满视口，页面自身不滚动；只有看板内容放不下时才由 #board-scroll 内部滚动 */
-body[data-page="board"] {
+/* 项目内页（看板 / 表格 / 里程碑 / 版本 / 成员 / 设置，均由 project_layout.html 渲染并带 data-project-key）：
+   整页铺满视口，页面自身不滚动，内容区内部滚动。居中限宽会让页面挤在窗口中间，与看板 / 表格不一致 */
+body[data-project-key] {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
 }
-body[data-page="board"] > .topbar { flex: 0 0 auto; }
-body[data-page="board"] .page {
+body[data-project-key] > .topbar { flex: 0 0 auto; }
+body[data-project-key] .page {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
@@ -107,8 +107,32 @@ body[data-page="board"] .page {
   display: flex;
   flex-direction: column;
 }
-body[data-page="board"] .page > * { flex: 0 0 auto; }
+body[data-project-key] .page > * { flex: 0 0 auto; }
+
+/* 看板：列多时在 #board-scroll 内部横向滚动 */
 body[data-page="board"] #board-scroll { flex: 1 1 auto; min-height: 0; }
+
+/* 里程碑 / 版本：卡片网格在内容区内部滚动 */
+body[data-page="milestones"] #milestones-list,
+body[data-page="releases"] #releases-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 成员：成员表格在内容区内部滚动 */
+body[data-page="members"] #members-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 设置：表单在内容区内部滚动 */
+body[data-page="settings"] .page > .tab-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
 
 /* ---- 认证页 ---- */
 .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
