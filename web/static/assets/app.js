@@ -80,11 +80,11 @@
   }
 
   // ts/util.ts
-  function qs(sel, root = document) {
-    return root.querySelector(sel);
+  function qs(sel, root2 = document) {
+    return root2.querySelector(sel);
   }
-  function qsa(sel, root = document) {
-    return Array.from(root.querySelectorAll(sel));
+  function qsa(sel, root2 = document) {
+    return Array.from(root2.querySelectorAll(sel));
   }
   function esc(v) {
     return String(v ?? "").replace(/[&<>"']/g, (c) => {
@@ -119,8 +119,8 @@
     const tag = target.tagName;
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
   }
-  function addPasswordToggles(root) {
-    root.querySelectorAll('input[type="password"]').forEach((input) => {
+  function addPasswordToggles(root2) {
+    root2.querySelectorAll('input[type="password"]').forEach((input) => {
       if (input.closest(".pwd-wrap")) return;
       const wrap2 = el("div", { class: "pwd-wrap" });
       input.parentNode?.insertBefore(wrap2, input);
@@ -9794,13 +9794,13 @@
     let sel = view.state.selection, cut2 = event.type == "cut";
     if (sel.empty)
       return;
-    let data2 = brokenClipboardAPI ? null : event.clipboardData;
+    let data3 = brokenClipboardAPI ? null : event.clipboardData;
     let slice2 = sel.content(), { dom, text } = serializeForClipboard(view, slice2);
-    if (data2) {
+    if (data3) {
       event.preventDefault();
-      data2.clearData();
-      data2.setData("text/html", dom.innerHTML);
-      data2.setData("text/plain", text);
+      data3.clearData();
+      data3.setData("text/html", dom.innerHTML);
+      data3.setData("text/plain", text);
     } else {
       captureCopy(view, dom);
     }
@@ -9852,9 +9852,9 @@
     let event = _event;
     if (view.composing && !android)
       return;
-    let data2 = brokenClipboardAPI ? null : event.clipboardData;
+    let data3 = brokenClipboardAPI ? null : event.clipboardData;
     let plain = view.input.shiftKey && view.input.lastKeyCode != 45;
-    if (data2 && doPaste(view, getText(data2), data2.getData("text/html"), plain, event))
+    if (data3 && doPaste(view, getText(data3), data3.getData("text/html"), plain, event))
       event.preventDefault();
     else
       capturePaste(view, event);
@@ -12989,10 +12989,10 @@
       }
     };
   }
-  function cleanUpSchemaItem(data2) {
+  function cleanUpSchemaItem(data3) {
     return Object.fromEntries(
       // @ts-ignore
-      Object.entries(data2).filter(([key, value]) => {
+      Object.entries(data3).filter(([key, value]) => {
         if (key === "attrs" && isEmptyObject(value)) {
           return false;
         }
@@ -13634,8 +13634,8 @@
     return plugins;
   }
   function findDuplicates(items) {
-    const filtered = items.filter((el2, index) => items.indexOf(el2) !== index);
-    return Array.from(new Set(filtered));
+    const filtered2 = items.filter((el2, index) => items.indexOf(el2) !== index);
+    return Array.from(new Set(filtered2));
   }
   var ExtensionManager = class _ExtensionManager {
     constructor(extensions, editor) {
@@ -19899,14 +19899,14 @@ img.ProseMirror-separator {
     }
     const options = new Options(opts);
     const tokens = tokenize(str);
-    const filtered = [];
+    const filtered2 = [];
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       if (token.isLink && (!type || token.t === type) && options.check(token)) {
-        filtered.push(token.toFormattedObject(options));
+        filtered2.push(token.toFormattedObject(options));
       }
     }
-    return filtered;
+    return filtered2;
   }
 
   // node_modules/@tiptap/extension-link/dist/index.js
@@ -25181,6 +25181,441 @@ img.ProseMirror-separator {
     };
   }
 
+  // ts/table-view.ts
+  var root = null;
+  var data2 = null;
+  var projectKey4 = "";
+  var groupBy = "status";
+  var fBoard = "";
+  var fStatus = "";
+  var fPriority = "";
+  var fAssignee = "";
+  var fLabel = "";
+  var fQ = "";
+  var sortKey = "no";
+  var sortDir = "asc";
+  var refreshTimer2;
+  var collapsed = /* @__PURE__ */ new Set();
+  function initTableView() {
+    root = qs("#table-view");
+    if (!root) return;
+    projectKey4 = root.dataset.projectKey || "";
+    qs("#tv-group")?.addEventListener("change", (e) => {
+      groupBy = e.target.value;
+      collapsed.clear();
+      render2();
+    });
+    qs("#tv-board")?.addEventListener("change", (e) => {
+      fBoard = e.target.value;
+      render2();
+    });
+    qs("#tv-status")?.addEventListener("change", (e) => {
+      fStatus = e.target.value;
+      render2();
+    });
+    qs("#tv-priority")?.addEventListener("change", (e) => {
+      fPriority = e.target.value;
+      render2();
+    });
+    qs("#tv-assignee")?.addEventListener("change", (e) => {
+      fAssignee = e.target.value;
+      render2();
+    });
+    qs("#tv-label")?.addEventListener("change", (e) => {
+      fLabel = e.target.value;
+      render2();
+    });
+    const qInput = qs("#tv-q");
+    qInput?.addEventListener(
+      "input",
+      debounce(() => {
+        fQ = qInput.value.trim();
+        render2();
+      }, 150)
+    );
+    qs("#tv-reset")?.addEventListener("click", () => {
+      fBoard = "";
+      fStatus = "";
+      fPriority = "";
+      fAssignee = "";
+      fLabel = "";
+      fQ = "";
+      groupBy = "status";
+      sortKey = "no";
+      sortDir = "asc";
+      collapsed.clear();
+      if (qInput) qInput.value = "";
+      const g = qs("#tv-group");
+      if (g) g.value = "status";
+      for (const id of ["#tv-board", "#tv-status", "#tv-priority", "#tv-assignee", "#tv-label"]) {
+        const s = qs(id);
+        if (s) s.value = "";
+      }
+      render2();
+    });
+    window.addEventListener("dodogo:card-changed", () => {
+      if (refreshTimer2) clearTimeout(refreshTimer2);
+      refreshTimer2 = window.setTimeout(() => void load2(), 250);
+    });
+    void load2();
+  }
+  async function load2() {
+    if (!root) return;
+    root.innerHTML = '<div class="loading">\u52A0\u8F7D\u4E2D\u2026</div>';
+    try {
+      data2 = await api(`/projects/${encodeURIComponent(projectKey4)}/table`);
+      fillFacets();
+      render2();
+    } catch (e) {
+      root.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
+    }
+  }
+  function fillSelect(sel, placeholder, options, keep) {
+    if (!sel) return;
+    sel.innerHTML = "";
+    sel.append(el("option", { value: "", text: placeholder }));
+    for (const o of options) {
+      const opt = el("option", { value: o.value, text: o.text });
+      if (o.value === keep) opt.selected = true;
+      sel.append(opt);
+    }
+  }
+  function fillFacets() {
+    if (!data2) return;
+    fillSelect(
+      qs("#tv-board"),
+      "\u5168\u90E8\u770B\u677F",
+      data2.boards.map((b) => ({ value: String(b.id), text: b.name })),
+      fBoard
+    );
+    fillSelect(
+      qs("#tv-status"),
+      "\u5168\u90E8\u72B6\u6001",
+      data2.columns.map((c) => ({
+        value: String(c.id),
+        text: data2.boards.length > 1 ? `${c.name}\uFF08${c.boardName}\uFF09` : c.name
+      })),
+      fStatus
+    );
+    fillSelect(
+      qs("#tv-assignee"),
+      "\u5168\u90E8\u6210\u5458",
+      data2.members.map((m) => ({ value: String(m.id), text: m.displayName || m.username })),
+      fAssignee
+    );
+    fillSelect(
+      qs("#tv-label"),
+      "\u5168\u90E8\u6807\u7B7E",
+      data2.labels.map((l) => ({ value: String(l.id), text: l.name })),
+      fLabel
+    );
+  }
+  function filtered() {
+    if (!data2) return [];
+    const q = fQ.toLowerCase();
+    const out = data2.cards.filter((c) => {
+      if (fBoard && String(c.boardId) !== fBoard) return false;
+      if (fStatus && String(c.columnId) !== fStatus) return false;
+      if (fPriority && c.priority !== fPriority) return false;
+      if (fAssignee && String(c.assignee?.id ?? "") !== fAssignee) return false;
+      if (fLabel && !c.labelIds.includes(Number(fLabel))) return false;
+      if (q && !c.title.toLowerCase().includes(q) && !c.number.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    return out.sort(compareCards);
+  }
+  function priorityRank(p) {
+    const i = ["p0", "p1", "p2", "p3"].indexOf(p);
+    return i < 0 ? 9 : i;
+  }
+  function columnPosition(c) {
+    const idx = data2?.columns.findIndex((x) => x.id === c.columnId) ?? -1;
+    return idx < 0 ? 9999 : idx;
+  }
+  function compareCards(a, b) {
+    let n = 0;
+    switch (sortKey) {
+      case "no":
+        n = a.no - b.no;
+        break;
+      case "title":
+        n = a.title.localeCompare(b.title, "zh");
+        break;
+      case "status":
+        n = columnPosition(a) - columnPosition(b);
+        break;
+      case "priority":
+        n = priorityRank(a.priority) - priorityRank(b.priority);
+        break;
+      case "due": {
+        if (a.dueDate === b.dueDate) n = 0;
+        else if (!a.dueDate) n = 1;
+        else if (!b.dueDate) n = -1;
+        else n = a.dueDate < b.dueDate ? -1 : 1;
+        break;
+      }
+      case "updated":
+        n = a.updatedAt < b.updatedAt ? -1 : a.updatedAt > b.updatedAt ? 1 : 0;
+        break;
+    }
+    if (n === 0) n = a.no - b.no;
+    return sortDir === "asc" ? n : -n;
+  }
+  function buildGroups(cards) {
+    if (!data2) return [];
+    if (groupBy === "none") {
+      return [{ key: "all", name: "", color: "", cards }];
+    }
+    const groups = [];
+    const index = /* @__PURE__ */ new Map();
+    const push = (key, name, color, card2) => {
+      let g = index.get(key);
+      if (!g) {
+        g = { key, name, color, cards: [] };
+        index.set(key, g);
+        groups.push(g);
+      }
+      g.cards.push(card2);
+    };
+    const findCol = (id) => data2.columns.find((x) => x.id === id);
+    const findLabel = (id) => data2.labels.find((x) => x.id === id);
+    for (const card2 of cards) {
+      switch (groupBy) {
+        case "status": {
+          const col = findCol(card2.columnId);
+          push(`status:${card2.columnId}`, card2.columnName || "\u672A\u77E5\u72B6\u6001", card2.columnColor || (col?.color ?? ""), card2);
+          break;
+        }
+        case "priority":
+          push(`priority:${card2.priority}`, `${priorityText(card2.priority)}\uFF08${card2.priority.toUpperCase()}\uFF09`, "", card2);
+          break;
+        case "assignee": {
+          if (card2.assignee) {
+            push(`assignee:${card2.assignee.id}`, card2.assignee.displayName || card2.assignee.username, "", card2);
+          } else {
+            push("assignee:none", "\u672A\u6307\u6D3E", "", card2);
+          }
+          break;
+        }
+        case "label": {
+          const ids = card2.labelIds;
+          if (!ids.length) {
+            push("label:none", "\u65E0\u6807\u7B7E", "", card2);
+            break;
+          }
+          for (const lid of ids) {
+            const l = findLabel(lid);
+            push(`label:${lid}`, l?.name ?? `\u6807\u7B7E ${lid}`, l?.color ?? "", card2);
+          }
+          break;
+        }
+        case "board":
+          push(`board:${card2.boardId}`, card2.boardName || "\u672A\u77E5\u770B\u677F", "", card2);
+          break;
+        case "milestone":
+          push(
+            card2.milestoneId != null ? `milestone:${card2.milestoneId}` : "milestone:none",
+            card2.milestoneName || "\u65E0\u91CC\u7A0B\u7891",
+            "",
+            card2
+          );
+          break;
+        case "version":
+          push(
+            card2.versionId != null ? `version:${card2.versionId}` : "version:none",
+            card2.versionName || "\u65E0\u7248\u672C",
+            "",
+            card2
+          );
+          break;
+        default:
+          break;
+      }
+    }
+    const naturalOrder = (g) => {
+      const [dim, id] = g.key.split(":");
+      if (id === "none") return 1e5;
+      switch (dim) {
+        case "status":
+          return data2.columns.findIndex((c) => String(c.id) === id);
+        case "priority":
+          return priorityRank(id);
+        case "assignee":
+          return data2.members.findIndex((m) => String(m.id) === id);
+        case "label":
+          return data2.labels.findIndex((l) => String(l.id) === id);
+        case "board":
+          return data2.boards.findIndex((b) => String(b.id) === id);
+        case "milestone":
+          return data2.milestones.findIndex((m) => String(m.id) === id);
+        case "version":
+          return data2.versions.findIndex((v) => String(v.id) === id);
+        default:
+          return 9999;
+      }
+    };
+    groups.sort((a, b) => naturalOrder(a) - naturalOrder(b));
+    return groups;
+  }
+  var COLS = [
+    { key: "no", label: "\u5355\u53F7", cls: "tv-col-no" },
+    { key: "title", label: "\u6807\u9898", cls: "tv-col-title" },
+    { key: "", label: "\u770B\u677F", cls: "tv-col-board", dim: "board" },
+    { key: "status", label: "\u72B6\u6001", cls: "tv-col-status", dim: "status" },
+    { key: "priority", label: "\u4F18\u5148\u7EA7", cls: "tv-col-priority", dim: "priority" },
+    { key: "", label: "\u6307\u6D3E\u4EBA", cls: "tv-col-assignee", dim: "assignee" },
+    { key: "", label: "\u6807\u7B7E", cls: "tv-col-labels", dim: "label" },
+    { key: "due", label: "\u622A\u6B62\u65E5\u671F", cls: "tv-col-due" },
+    { key: "updated", label: "\u66F4\u65B0\u65F6\u95F4", cls: "tv-col-updated" }
+  ];
+  function visibleCols() {
+    return COLS.filter((c) => !(c.dim && c.dim === groupBy));
+  }
+  function render2() {
+    if (!root || !data2) return;
+    const cards = filtered();
+    const cols = visibleCols();
+    root.innerHTML = "";
+    const summary = qs("#table-summary");
+    if (summary) {
+      const groups2 = buildGroups(cards).length;
+      const parts = [`\u5171 ${data2.cards.length} \u5F20`, `\u5F53\u524D\u663E\u793A ${cards.length} \u5F20`];
+      if (groupBy !== "none") parts.push(`\u5206\u4E3A ${groups2} \u7EC4`);
+      summary.textContent = parts.join(" \xB7 ");
+      summary.classList.toggle("muted", false);
+    }
+    if (!cards.length) {
+      root.append(el("div", { class: "empty", text: "\u6CA1\u6709\u7B26\u5408\u6761\u4EF6\u7684\u5361\u7247" }));
+      return;
+    }
+    const table2 = el("table", { class: "tv-table" });
+    const thead = el("thead");
+    const headRow = el("tr");
+    for (const c of cols) {
+      const th = el("th", { class: `${c.cls}${c.key ? " sortable" : ""}` });
+      th.innerHTML = esc(c.label) + (c.key && sortKey === c.key ? ` <span class="tv-sort">${sortDir === "asc" ? "\u2191" : "\u2193"}</span>` : "");
+      if (c.key) {
+        th.addEventListener("click", () => {
+          if (sortKey === c.key) sortDir = sortDir === "asc" ? "desc" : "asc";
+          else {
+            sortKey = c.key;
+            sortDir = "asc";
+          }
+          render2();
+        });
+      }
+      headRow.append(th);
+    }
+    thead.append(headRow);
+    table2.append(thead);
+    const groups = buildGroups(cards);
+    for (const g of groups) {
+      const tbody = el("tbody", { class: "tv-group" });
+      if (groupBy !== "none") {
+        const isCollapsed = collapsed.has(g.key);
+        const head = el("tr", { class: "tv-group-row" });
+        const td = el("td", { colspan: String(cols.length) });
+        const btn = el("button", { class: "tv-group-toggle", type: "button" });
+        btn.innerHTML = `<span class="tv-caret">${isCollapsed ? "\u25B8" : "\u25BE"}</span>` + (g.color ? `<i class="tv-dot" style="background:${esc(g.color)}"></i>` : "") + `<span class="tv-group-name">${esc(g.name)}</span><span class="tv-group-count">${g.cards.length}</span>`;
+        btn.addEventListener("click", () => {
+          if (collapsed.has(g.key)) collapsed.delete(g.key);
+          else collapsed.add(g.key);
+          render2();
+        });
+        td.append(btn);
+        head.append(td);
+        tbody.append(head);
+      }
+      if (collapsed.has(g.key) && groupBy !== "none") {
+        table2.append(tbody);
+        continue;
+      }
+      for (const card2 of g.cards) {
+        tbody.append(buildRow(card2, cols));
+      }
+      table2.append(tbody);
+    }
+    const wrap2 = el("div", { class: "tv-scroll" });
+    wrap2.append(table2);
+    root.append(wrap2);
+  }
+  function buildRow(card2, cols) {
+    const tr2 = el("tr", { class: "tv-row" + (card2.status === "archived" ? " tv-archived" : ""), "data-card": String(card2.id) });
+    for (const col of cols) {
+      const td = el("td", { class: col.cls });
+      switch (col.cls) {
+        case "tv-col-no":
+          td.append(el("span", { class: "tv-no", text: card2.number }));
+          break;
+        case "tv-col-title": {
+          const t = el("div", { class: "tv-title" });
+          t.append(el("span", { class: "tv-title-text", text: card2.title }));
+          if (card2.status === "archived") t.append(el("span", { class: "chip chip-archived", text: "\u5DF2\u5F52\u6863" }));
+          if (card2.milestoneName) t.append(el("span", { class: "chip chip-milestone", text: "\u25C6 " + card2.milestoneName }));
+          if (card2.versionName) t.append(el("span", { class: "chip chip-version", text: "\u{1F3F7} " + card2.versionName }));
+          td.append(t);
+          break;
+        }
+        case "tv-col-board":
+          td.append(el("span", { class: "muted", text: card2.boardName }));
+          break;
+        case "tv-col-status": {
+          const s = el("span", { class: "tv-status" + (card2.columnIsDone ? " is-done" : "") });
+          if (card2.columnColor) s.append(el("i", { class: "tv-dot", style: `background:${card2.columnColor}` }));
+          s.append(el("span", { text: card2.columnName || "\u2014" }));
+          td.append(s);
+          break;
+        }
+        case "tv-col-priority":
+          td.append(priorityBadge(card2.priority));
+          break;
+        case "tv-col-assignee":
+          if (card2.assignee) {
+            td.append(personLink(card2.assignee));
+          } else {
+            td.append(el("span", { class: "muted", text: "\u2014" }));
+          }
+          break;
+        case "tv-col-labels": {
+          const box = el("div", { class: "tv-labels" });
+          for (const lid of card2.labelIds) {
+            const l = data2?.labels.find((x) => x.id === lid);
+            if (!l) continue;
+            box.append(el("span", { class: "tag", style: `background:${hexToRgba(l.color, 0.16)};color:${l.color}`, text: l.name }));
+          }
+          td.append(box);
+          break;
+        }
+        case "tv-col-due": {
+          if (card2.dueDate) {
+            const overdue = !card2.columnIsDone && card2.dueDate < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+            td.append(el("span", { class: "tv-due" + (overdue ? " overdue" : ""), text: fmtDate(card2.dueDate) }));
+          } else {
+            td.append(el("span", { class: "muted", text: "\u2014" }));
+          }
+          break;
+        }
+        case "tv-col-updated":
+          td.append(el("span", { class: "muted", text: fmtDateTime(card2.updatedAt) }));
+          break;
+        default:
+          break;
+      }
+      tr2.append(td);
+    }
+    tr2.addEventListener("click", (e) => {
+      if (e.target.closest("a, button")) return;
+      void openCardDetail(card2.id);
+    });
+    return tr2;
+  }
+  function personLink(u) {
+    const a = el("a", { class: "user-link tv-person", href: `/users/${u.id}` });
+    a.append(avatar({ id: u.id, username: u.username, displayName: u.displayName ?? u.username, avatarPath: u.avatarPath ?? null }, "xs"));
+    a.append(el("span", { text: (u.displayName || u.username || "?").trim() }));
+    return a;
+  }
+
   // ts/meta-list.ts
   var MILESTONE_STATUS = [
     ["open", "\u672A\u5F00\u59CB"],
@@ -25196,21 +25631,21 @@ img.ProseMirror-separator {
     ["archived", "\u5DF2\u5F52\u6863"]
   ];
   function initMetaList(kind) {
-    const projectKey4 = document.body.dataset.projectKey || "";
+    const projectKey5 = document.body.dataset.projectKey || "";
     const listEl = qs(kind === "milestones" ? "#milestones-list" : "#releases-list");
     const addBtn = qs(kind === "milestones" ? "#btn-add-milestone" : "#btn-add-release");
     if (!listEl) return;
-    const load2 = async () => {
+    const load3 = async () => {
       listEl.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
-        const items = await api(`/projects/${projectKey4}/${kind === "milestones" ? "milestones" : "releases"}`);
-        renderList(listEl, items, kind, load2);
+        const items = await api(`/projects/${projectKey5}/${kind === "milestones" ? "milestones" : "releases"}`);
+        renderList(listEl, items, kind, load3);
       } catch (e) {
         listEl.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       }
     };
-    addBtn?.addEventListener("click", () => openEditModal(kind, null, load2));
-    void load2();
+    addBtn?.addEventListener("click", () => openEditModal(kind, null, load3));
+    void load3();
   }
   function renderList(listEl, items, kind, reload) {
     if (!items.length) {
@@ -25417,24 +25852,24 @@ img.ProseMirror-separator {
     ["viewer", "\u89C2\u5BDF\u8005"]
   ];
   function initMembers() {
-    const projectKey4 = document.body.dataset.projectKey || "";
+    const projectKey5 = document.body.dataset.projectKey || "";
     const listEl = qs("#members-list");
     if (!listEl) return;
     let existingIds = /* @__PURE__ */ new Set();
-    const load2 = async () => {
+    const load3 = async () => {
       listEl.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
-        const members2 = await api("/projects/" + projectKey4 + "/members");
+        const members2 = await api("/projects/" + projectKey5 + "/members");
         existingIds = new Set(members2.map((m) => m.userId));
-        render2(listEl, members2, load2);
+        render3(listEl, members2, load3);
       } catch (e) {
         listEl.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       }
     };
-    qs("#btn-add-member")?.addEventListener("click", () => openAddModal(projectKey4, existingIds, load2));
-    void load2();
+    qs("#btn-add-member")?.addEventListener("click", () => openAddModal(projectKey5, existingIds, load3));
+    void load3();
   }
-  function render2(listEl, members2, reload) {
+  function render3(listEl, members2, reload) {
     if (!members2.length) {
       listEl.innerHTML = '<div class="empty">\u6682\u65E0\u6210\u5458</div>';
       return;
@@ -25498,7 +25933,7 @@ img.ProseMirror-separator {
     table2.append(tbody);
     listEl.append(table2);
   }
-  function openAddModal(projectKey4, existingIds, reload) {
+  function openAddModal(projectKey5, existingIds, reload) {
     const body = el("div", { class: "form-stack" });
     let selectedUserId = null;
     let timer;
@@ -25517,13 +25952,13 @@ img.ProseMirror-separator {
         const users = await api(
           "/users/search?q=" + encodeURIComponent(q.trim())
         );
-        const filtered = users.filter((u) => !existingIds.has(u.id));
+        const filtered2 = users.filter((u) => !existingIds.has(u.id));
         dropdown.innerHTML = "";
-        if (!filtered.length) {
+        if (!filtered2.length) {
           dropdown.hidden = true;
           return;
         }
-        for (const u of filtered) {
+        for (const u of filtered2) {
           const item = el("div", { class: "autocomplete-item" });
           item.append(avatar({ id: u.id, avatarPath: u.avatarPath, displayName: u.displayName, username: u.username }, "xs"));
           item.append(el("span", { class: "cell-name", text: u.displayName || u.username }));
@@ -25566,7 +26001,7 @@ img.ProseMirror-separator {
       }
       ok.disabled = true;
       try {
-        await api(`/projects/${projectKey4}/members`, {
+        await api(`/projects/${projectKey5}/members`, {
           method: "POST",
           body: { user_id: selectedUserId ?? void 0, identity: selectedUserId ? void 0 : identity, role: roleSel.value }
         });
@@ -25599,12 +26034,12 @@ img.ProseMirror-separator {
   }
   async function initProjectIcons() {
     const page = document.body.dataset.page || "";
-    const projectKey4 = document.body.dataset.projectKey || "";
-    if (projectKey4) {
+    const projectKey5 = document.body.dataset.projectKey || "";
+    if (projectKey5) {
       const headIcon = qs(".project-head .project-icon");
       if (headIcon) {
         try {
-          const p = await api(`/projects/${projectKey4}`);
+          const p = await api(`/projects/${projectKey5}`);
           headIcon.replaceWith(projectIcon(p, "lg"));
         } catch {
         }
@@ -25631,8 +26066,8 @@ img.ProseMirror-separator {
   // ts/settings.ts
   var ICON_COLORS2 = ["#3B82F6", "#EF4444", "#F97316", "#EAB308", "#22C55E", "#06B6D4", "#8B5CF6", "#EC4899"];
   function initSettings() {
-    const projectKey4 = document.body.dataset.projectKey || "";
-    if (!projectKey4) return;
+    const projectKey5 = document.body.dataset.projectKey || "";
+    if (!projectKey5) return;
     qsa(".settings-tabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         qsa(".settings-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
@@ -25642,16 +26077,16 @@ img.ProseMirror-separator {
         qs("#settings-gitlab").hidden = tab !== "gitlab";
       });
     });
-    void loadBasic(projectKey4);
-    void loadGitlab(projectKey4);
+    void loadBasic(projectKey5);
+    void loadGitlab(projectKey5);
   }
-  async function loadBasic(projectKey4) {
+  async function loadBasic(projectKey5) {
     const pane = qs("#settings-basic");
     if (!pane) return;
     pane.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
     let p;
     try {
-      p = await api(`/projects/${projectKey4}`);
+      p = await api(`/projects/${projectKey5}`);
     } catch (e) {
       pane.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       return;
@@ -25676,7 +26111,7 @@ img.ProseMirror-separator {
       try {
         const fd = new FormData();
         fd.append("file", f);
-        await api(`/projects/${projectKey4}/icon`, { method: "POST", form: fd });
+        await api(`/projects/${projectKey5}/icon`, { method: "POST", form: fd });
         toast("\u56FE\u6807\u5DF2\u4E0A\u4F20", "success");
         setTimeout(() => location.reload(), 500);
       } catch (e) {
@@ -25690,7 +26125,7 @@ img.ProseMirror-separator {
       removeBtn.addEventListener("click", async () => {
         if (!await confirmDialog("\u79FB\u9664\u56FE\u7247\u56FE\u6807\uFF0C\u5207\u6362\u56DE\u8272\u5757 + \u6587\u5B57\u6A21\u5F0F\uFF1F")) return;
         try {
-          await api(`/projects/${projectKey4}/icon`, { method: "DELETE" });
+          await api(`/projects/${projectKey5}/icon`, { method: "DELETE" });
           toast("\u5DF2\u5207\u56DE\u8272\u5757\u6A21\u5F0F", "success");
           setTimeout(() => location.reload(), 500);
         } catch (e) {
@@ -25731,7 +26166,7 @@ img.ProseMirror-separator {
       }
       saveBtn.disabled = true;
       try {
-        await api(`/projects/${projectKey4}`, {
+        await api(`/projects/${projectKey5}`, {
           method: "PATCH",
           body: {
             name,
@@ -25758,7 +26193,7 @@ img.ProseMirror-separator {
     archiveBtn.addEventListener("click", async () => {
       if (p.status !== "archived" && !await confirmDialog("\u5F52\u6863\u8BE5\u9879\u76EE\uFF1F\u5F52\u6863\u540E\u6210\u5458\u5C06\u65E0\u6CD5\u8BBF\u95EE\u3002", { danger: true })) return;
       try {
-        await api(`/projects/${projectKey4}/archive`, { method: "POST" });
+        await api(`/projects/${projectKey5}/archive`, { method: "POST" });
         toast("\u5DF2\u5F52\u6863", "success");
         setTimeout(() => location.reload(), 500);
       } catch (e) {
@@ -25768,12 +26203,12 @@ img.ProseMirror-separator {
     const delBtn = el("button", { class: "btn btn-danger", type: "button", text: "\u5220\u9664\u9879\u76EE" });
     delBtn.addEventListener("click", async () => {
       const key = await promptDialog("\u8F93\u5165\u9879\u76EE Key \u4EE5\u786E\u8BA4\u5220\u9664\uFF08\u4E0D\u53EF\u6062\u590D\uFF09", "\u9879\u76EE Key");
-      if (!key || key.toUpperCase() !== projectKey4.toUpperCase()) {
+      if (!key || key.toUpperCase() !== projectKey5.toUpperCase()) {
         if (key) toast("Key \u4E0D\u5339\u914D\uFF0C\u5DF2\u53D6\u6D88", "error");
         return;
       }
       try {
-        await api(`/projects/${projectKey4}?confirm_key=${encodeURIComponent(projectKey4)}`, { method: "DELETE" });
+        await api(`/projects/${projectKey5}?confirm_key=${encodeURIComponent(projectKey5)}`, { method: "DELETE" });
         toast("\u9879\u76EE\u5DF2\u5220\u9664", "success");
         setTimeout(() => location.href = "/", 500);
       } catch (e) {
@@ -25785,13 +26220,13 @@ img.ProseMirror-separator {
     dangerCard.append(dangerActions);
     pane.append(dangerCard);
   }
-  async function loadGitlab(projectKey4) {
+  async function loadGitlab(projectKey5) {
     const pane = qs("#settings-gitlab");
     if (!pane) return;
     pane.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
     let cfg;
     try {
-      cfg = await api(`/projects/${projectKey4}/gitlab`);
+      cfg = await api(`/projects/${projectKey5}/gitlab`);
     } catch (e) {
       pane.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       return;
@@ -25842,7 +26277,7 @@ img.ProseMirror-separator {
       testBtn.disabled = true;
       testBtn.textContent = "\u6D4B\u8BD5\u4E2D\u2026";
       try {
-        await api(`/projects/${projectKey4}/gitlab/test`, { method: "POST", body: payload() });
+        await api(`/projects/${projectKey5}/gitlab/test`, { method: "POST", body: payload() });
         toast("\u8FDE\u63A5\u6210\u529F", "success");
       } catch (e) {
         toast(errMsg(e), "error");
@@ -25853,7 +26288,7 @@ img.ProseMirror-separator {
     saveBtn.addEventListener("click", async () => {
       saveBtn.disabled = true;
       try {
-        await api(`/projects/${projectKey4}/gitlab`, { method: "PUT", body: payload() });
+        await api(`/projects/${projectKey5}/gitlab`, { method: "PUT", body: payload() });
         toast("\u914D\u7F6E\u5DF2\u4FDD\u5B58", "success");
         setTimeout(() => location.reload(), 500);
       } catch (e) {
@@ -25865,7 +26300,7 @@ img.ProseMirror-separator {
       syncBtn.disabled = true;
       syncBtn.textContent = "\u540C\u6B65\u4E2D\u2026";
       try {
-        const r = await api(`/projects/${projectKey4}/gitlab/sync`, { method: "POST" });
+        const r = await api(`/projects/${projectKey5}/gitlab/sync`, { method: "POST" });
         toast("\u540C\u6B65\u5B8C\u6210\uFF1A" + JSON.stringify(r), "success");
         setTimeout(() => location.reload(), 800);
       } catch (e) {
@@ -25893,7 +26328,7 @@ img.ProseMirror-separator {
       results.innerHTML = '<div class="muted loading">\u641C\u7D22\u4E2D\u2026</div>';
       try {
         const items = await api("/search?q=" + encodeURIComponent(q2));
-        render3(results, items);
+        render4(results, items);
       } catch (e) {
         results.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       }
@@ -25908,7 +26343,7 @@ img.ProseMirror-separator {
       void run3(q);
     }
   }
-  function render3(box, items) {
+  function render4(box, items) {
     if (!items.length) {
       box.innerHTML = '<div class="empty">\u6CA1\u6709\u5339\u914D\u7684\u7ED3\u679C</div>';
       return;
@@ -25937,11 +26372,11 @@ img.ProseMirror-separator {
   function initNotifications() {
     const listEl = qs("#notifications-list");
     if (!listEl) return;
-    const load2 = async () => {
+    const load3 = async () => {
       listEl.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
         const items = await api("/notifications?page=1&page_size=50");
-        render4(listEl, items);
+        render5(listEl, items);
         void refreshUnread2();
       } catch (e) {
         listEl.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
@@ -25951,12 +26386,12 @@ img.ProseMirror-separator {
       try {
         await api("/notifications/read-all", { method: "POST" });
         toast("\u5DF2\u5168\u90E8\u6807\u8BB0\u4E3A\u5DF2\u8BFB", "success");
-        await load2();
+        await load3();
       } catch (e) {
         toast(errMsg(e), "error");
       }
     });
-    void load2();
+    void load3();
   }
   async function refreshUnread2() {
     try {
@@ -25970,7 +26405,7 @@ img.ProseMirror-separator {
     } catch {
     }
   }
-  function render4(box, items) {
+  function render5(box, items) {
     if (!items.length) {
       box.innerHTML = '<div class="empty">\u6682\u65E0\u901A\u77E5</div>';
       return;
@@ -26105,7 +26540,7 @@ img.ProseMirror-separator {
   async function adminUsers(content) {
     let page = 1;
     let q = "";
-    const render5 = async () => {
+    const render6 = async () => {
       content.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
         const d = await api(`/admin/users?page=${page}&page_size=20&q=${encodeURIComponent(q)}`);
@@ -26116,7 +26551,7 @@ img.ProseMirror-separator {
           if (e.key === "Enter") {
             q = qInput.value.trim();
             page = 1;
-            void render5();
+            void render6();
           }
         });
         bar.append(qInput, el("span", { class: "muted", text: `\u5171 ${d.total} \u4E2A\u7528\u6237` }));
@@ -26147,10 +26582,10 @@ img.ProseMirror-separator {
               try {
                 await api(`/admin/users/${u.id}`, { method: "PATCH", body: { role: sel.value } });
                 toast("\u89D2\u8272\u5DF2\u66F4\u65B0", "success");
-                await render5();
+                await render6();
               } catch (e) {
                 toast(errMsg(e), "error");
-                await render5();
+                await render6();
               }
             });
             roleTd.append(sel);
@@ -26171,7 +26606,7 @@ img.ProseMirror-separator {
             try {
               await api(`/admin/users/${u.id}`, { method: "PATCH", body: { status: u.status === "active" ? "disabled" : "active" } });
               toast("\u5DF2\u66F4\u65B0", "success");
-              await render5();
+              await render6();
             } catch (e) {
               toast(errMsg(e), "error");
             }
@@ -26193,7 +26628,7 @@ img.ProseMirror-separator {
             try {
               await api(`/admin/users/${u.id}`, { method: "DELETE" });
               toast("\u5DF2\u5220\u9664", "success");
-              await render5();
+              await render6();
             } catch (e) {
               toast(errMsg(e), "error");
             }
@@ -26209,13 +26644,13 @@ img.ProseMirror-separator {
         prev.disabled = page <= 1;
         prev.addEventListener("click", () => {
           page -= 1;
-          void render5();
+          void render6();
         });
         const next = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u4E0B\u4E00\u9875" });
         next.disabled = page * d.pageSize >= d.total;
         next.addEventListener("click", () => {
           page += 1;
-          void render5();
+          void render6();
         });
         pager.append(prev, el("span", { class: "muted", text: `\u7B2C ${d.page} \u9875` }), next);
         content.append(pager);
@@ -26223,7 +26658,7 @@ img.ProseMirror-separator {
         content.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       }
     };
-    await render5();
+    await render6();
   }
   async function adminSettings(content) {
     content.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
@@ -26309,7 +26744,7 @@ img.ProseMirror-separator {
   }
   async function adminAudit(content) {
     let page = 1;
-    const render5 = async () => {
+    const render6 = async () => {
       content.innerHTML = '<div class="muted loading">\u52A0\u8F7D\u4E2D\u2026</div>';
       try {
         const items = await api(`/admin/audit-logs?page=${page}&page_size=30`);
@@ -26341,12 +26776,12 @@ img.ProseMirror-separator {
         prev.disabled = page <= 1;
         prev.addEventListener("click", () => {
           page -= 1;
-          void render5();
+          void render6();
         });
         const next = el("button", { class: "btn btn-ghost btn-sm", type: "button", text: "\u4E0B\u4E00\u9875" });
         next.addEventListener("click", () => {
           page += 1;
-          void render5();
+          void render6();
         });
         pager.append(prev, el("span", { class: "muted", text: `\u7B2C ${page} \u9875` }), next);
         content.append(pager);
@@ -26354,7 +26789,7 @@ img.ProseMirror-separator {
         content.innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`;
       }
     };
-    await render5();
+    await render6();
   }
 
   // ts/user-profile.ts
@@ -26413,6 +26848,9 @@ img.ProseMirror-separator {
         break;
       case "board":
         initBoard();
+        break;
+      case "table":
+        initTableView();
         break;
       case "milestones":
         initMetaList("milestones");

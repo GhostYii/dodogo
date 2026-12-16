@@ -1784,6 +1784,242 @@ body[data-page=board] #board-scroll {
   color: var(--primary);
 }
 
+/* css/table.css */
+body[data-page=table] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+body[data-page=table] > .topbar {
+  flex: 0 0 auto;
+}
+body[data-page=table] .page {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px 16px 10px;
+  display: flex;
+  flex-direction: column;
+}
+body[data-page=table] .page > * {
+  flex: 0 0 auto;
+}
+body[data-page=table] .table-view-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.table-toolbar-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.table-toolbar .select {
+  width: auto;
+  min-width: 120px;
+  flex: 0 0 auto;
+}
+.table-toolbar-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.table-toolbar-side input.input {
+  width: 200px;
+}
+.table-summary {
+  font-size: 12.5px;
+  color: var(--text-2);
+  padding: 0 2px;
+}
+.tv-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.tv-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+.tv-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.tv-table thead th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+.tv-table thead th.sortable:hover {
+  color: var(--text);
+}
+.tv-sort {
+  font-size: 11px;
+  color: var(--primary);
+}
+.tv-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.tv-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.tv-row {
+  cursor: pointer;
+}
+.tv-row:hover {
+  background: var(--surface-2);
+}
+.tv-row.tv-archived {
+  color: var(--text-2);
+}
+.tv-col-no {
+  width: 1%;
+  white-space: nowrap;
+}
+.tv-col-title {
+  min-width: 260px;
+  max-width: 520px;
+}
+.tv-col-board {
+  white-space: nowrap;
+}
+.tv-col-status {
+  white-space: nowrap;
+}
+.tv-col-priority {
+  white-space: nowrap;
+}
+.tv-col-assignee {
+  white-space: nowrap;
+}
+.tv-col-labels {
+  max-width: 200px;
+}
+.tv-col-due {
+  white-space: nowrap;
+}
+.tv-col-updated {
+  white-space: nowrap;
+}
+.tv-no {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.tv-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tv-title-text {
+  font-weight: 500;
+}
+.tv-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tv-status.is-done {
+  color: var(--success);
+}
+.tv-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.tv-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tv-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tv-due.overdue {
+  color: var(--danger);
+  font-weight: 500;
+}
+.chip-archived {
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.tv-group-row td {
+  padding: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.tv-group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.tv-group-toggle:hover {
+  background: var(--surface-2);
+}
+.tv-caret {
+  width: 12px;
+  color: var(--text-2);
+  font-size: 11px;
+}
+.tv-group-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+.tv-group-count {
+  margin-left: 2px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* css/modal.css */
 .modal-backdrop {
   position: fixed;
