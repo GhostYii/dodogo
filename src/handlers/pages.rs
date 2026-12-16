@@ -25,6 +25,7 @@ pub fn routes() -> axum::Router<AppState> {
         .route("/", get(home_page))
         .route("/p/{key}", get(project_page))
         .route("/p/{key}/board/{board_id}", get(board_page))
+        .route("/p/{key}/table", get(table_page))
         .route("/p/{key}/milestones", get(milestones_page))
         .route("/p/{key}/releases", get(releases_page))
         .route("/p/{key}/members", get(members_page))
@@ -130,7 +131,10 @@ struct NavView {
     initials: String,
     role_label: String,
     default_board_id: i64,
+    /// 是否所有者 / 管理员（全局表格视图仅对其可见）
+    can_admin: bool,
     nav_board: bool,
+    nav_table: bool,
     nav_milestones: bool,
     nav_releases: bool,
     nav_members: bool,
@@ -157,7 +161,9 @@ fn build_nav(project: &crate::models::Project, role: &str, boards: &[crate::mode
         initials: initials(&project.name),
         role_label: role_label(role),
         default_board_id: boards.first().map(|b| b.id).unwrap_or(-1),
+        can_admin: permission::role_at_least(role, permission::ROLE_ADMIN),
         nav_board: active == "board",
+        nav_table: active == "table",
         nav_milestones: active == "milestones",
         nav_releases: active == "releases",
         nav_members: active == "members",
@@ -227,6 +233,15 @@ struct BoardPage {
     nav: NavView,
     board_id: i64,
     boards: Vec<BoardView>,
+}
+
+#[derive(Template)]
+#[template(path = "table.html")]
+struct TablePage {
+    csrf: String,
+    page: String,
+    user: UserView,
+    nav: NavView,
 }
 
 #[derive(Template)]
@@ -417,6 +432,36 @@ async fn board_page(
             nav,
             board_id,
             boards: boards_view,
+        },
+    )
+}
+
+/// `/p/{key}/table`：全局表格视图（仅所有者 / 管理员可见）。
+async fn table_page(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    user: Option<axum::Extension<CurrentUser>>,
+    Path(key): Path<String>,
+) -> Response {
+    let Some(axum::Extension(u)) = user else {
+        return Redirect::to("/login").into_response();
+    };
+    let (project, role, boards) = match load_project_context(&state, &key, &u).await {
+        Ok(ctx) => ctx,
+        Err(e) => return error_page(jar, "无法访问", &e.to_string()),
+    };
+    if !permission::role_at_least(&role, permission::ROLE_ADMIN) {
+        return error_page(jar, "无权访问", "全局表格视图仅所有者和管理员可访问。");
+    }
+    let nav = build_nav(&project, &role, &boards, "table");
+    let (jar, csrf) = page_jar(&jar);
+    render_page(
+        jar,
+        &TablePage {
+            csrf,
+            page: "table".into(),
+            user: UserView::new(&u),
+            nav,
         },
     )
 }

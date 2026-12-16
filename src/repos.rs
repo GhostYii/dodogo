@@ -744,6 +744,17 @@ pub async fn list_cards_by_board(pool: &SqlitePool, board_id: i64) -> AppResult<
     Ok(rows)
 }
 
+/// 项目下所有未删除的卡片（含已归档），供全局表格视图使用。
+pub async fn list_cards_by_project(pool: &SqlitePool, project_id: i64) -> AppResult<Vec<Card>> {
+    let rows = sqlx::query_as::<_, Card>(
+        "SELECT * FROM cards WHERE project_id = ? AND status <> 'deleted' ORDER BY board_id, column_id, position",
+    )
+    .bind(project_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows)
+}
+
 pub async fn list_cards_by_column(pool: &SqlitePool, column_id: i64) -> AppResult<Vec<Card>> {
     let rows = sqlx::query_as::<_, Card>(
         "SELECT * FROM cards WHERE column_id = ? AND status = 'active' ORDER BY position",

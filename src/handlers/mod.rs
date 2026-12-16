@@ -11,4 +11,5 @@ pub mod notifications;
 pub mod pages;
 pub mod projects;
 pub mod search;
+pub mod table;
 pub mod webhooks;

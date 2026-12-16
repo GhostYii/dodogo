@@ -11,6 +11,9 @@
   </div>
   <nav class="project-nav">
     <a href="/p/{{ nav.key }}/board/{{ nav.default_board_id }}" class="{% if nav.nav_board %}active{% endif %}">看板</a>
+    {% if nav.can_admin %}
+    <a href="/p/{{ nav.key }}/table" class="{% if nav.nav_table %}active{% endif %}">表格</a>
+    {% endif %}
     <a href="/p/{{ nav.key }}/milestones" class="{% if nav.nav_milestones %}active{% endif %}">里程碑</a>
     <a href="/p/{{ nav.key }}/releases" class="{% if nav.nav_releases %}active{% endif %}">版本</a>
     <a href="/p/{{ nav.key }}/members" class="{% if nav.nav_members %}active{% endif %}">成员</a>

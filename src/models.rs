@@ -661,7 +661,7 @@ pub struct BoardFull {
     pub members: Vec<AssigneeDto>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BoardDto {
     pub id: i64,
@@ -675,6 +675,70 @@ impl From<Board> for BoardDto {
     fn from(b: Board) -> Self {
         BoardDto { id: b.id, name: b.name, color: b.color, position: b.position, status: b.status }
     }
+}
+
+// ============ 全局表格视图（仅所有者/管理员可见） ============
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TableColumnDto {
+    pub id: i64,
+    pub board_id: i64,
+    pub board_name: String,
+    pub name: String,
+    pub position: i32,
+    pub color: String,
+    pub is_done: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TableCardDto {
+    pub id: i64,
+    pub no: i64,
+    pub number: String,
+    pub title: String,
+    pub board_id: i64,
+    pub board_name: String,
+    pub column_id: i64,
+    pub column_name: String,
+    pub column_color: String,
+    pub column_is_done: bool,
+    pub priority: String,
+    pub assignee: Option<AssigneeDto>,
+    pub label_ids: Vec<i64>,
+    pub start_date: Option<chrono::NaiveDate>,
+    pub due_date: Option<chrono::NaiveDate>,
+    pub estimate_hours: Option<f64>,
+    pub milestone_id: Option<i64>,
+    pub milestone_name: Option<String>,
+    pub version_id: Option<i64>,
+    pub version_name: Option<String>,
+    pub status: String,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MetaRefDto {
+    pub id: i64,
+    pub name: String,
+}
+
+/// 全局表格视图数据：项目下所有未删除的卡片 + 分类维度。
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectTableDto {
+    pub project_key: String,
+    pub project_name: String,
+    pub boards: Vec<BoardDto>,
+    pub columns: Vec<TableColumnDto>,
+    pub cards: Vec<TableCardDto>,
+    pub members: Vec<AssigneeDto>,
+    pub labels: Vec<LabelDto>,
+    pub milestones: Vec<MetaRefDto>,
+    pub versions: Vec<MetaRefDto>,
 }
 
 #[derive(Debug, Serialize)]

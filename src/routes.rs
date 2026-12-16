@@ -31,6 +31,7 @@ pub fn build(state: AppState) -> Router {
         .merge(crate::handlers::boards::routes())
         .merge(crate::handlers::cards::routes())
         .merge(crate::handlers::meta::routes())
+        .merge(crate::handlers::table::routes())
         .merge(crate::handlers::gitlab::routes())
         .merge(crate::handlers::webhooks::routes())
         .merge(crate::handlers::files::routes())

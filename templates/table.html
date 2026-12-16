@@ -1,0 +1,37 @@
+{% extends "project_layout.html" %}
+{% block title %}表格 - {{ nav.name }} - DoDoGo{% endblock %}
+{% block project_content %}
+<div class="table-toolbar" id="table-toolbar">
+  <div class="table-toolbar-main">
+    <select id="tv-group" class="select select-sm" title="分类方式">
+      <option value="status">按状态分类</option>
+      <option value="priority">按优先级分类</option>
+      <option value="assignee">按指派人分类</option>
+      <option value="label">按标签分类</option>
+      <option value="board">按看板分类</option>
+      <option value="milestone">按里程碑分类</option>
+      <option value="version">按版本分类</option>
+      <option value="none">不分类</option>
+    </select>
+    <select id="tv-board" class="select select-sm" title="筛选看板"><option value="">全部看板</option></select>
+    <select id="tv-status" class="select select-sm" title="筛选状态"><option value="">全部状态</option></select>
+    <select id="tv-priority" class="select select-sm" title="筛选优先级">
+      <option value="">全部优先级</option>
+      <option value="p0">P0 · 紧急</option>
+      <option value="p1">P1 · 高</option>
+      <option value="p2">P2 · 中</option>
+      <option value="p3">P3 · 低</option>
+    </select>
+    <select id="tv-assignee" class="select select-sm" title="筛选指派人"><option value="">全部成员</option></select>
+    <select id="tv-label" class="select select-sm" title="筛选标签"><option value="">全部标签</option></select>
+  </div>
+  <div class="table-toolbar-side">
+    <input id="tv-q" class="input input-sm" type="text" placeholder="搜索单号 / 标题…">
+    <button class="btn btn-ghost btn-sm" id="tv-reset" type="button">重置</button>
+  </div>
+</div>
+<div class="table-view-wrap">
+  <div class="table-summary" id="table-summary"></div>
+  <div class="table-view" id="table-view" data-project-key="{{ nav.key }}"></div>
+</div>
+{% endblock %}
