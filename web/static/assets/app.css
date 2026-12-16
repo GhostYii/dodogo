@@ -881,16 +881,16 @@ input[type=password]::-ms-clear {
   margin: 0 auto;
   padding: 20px 16px 56px;
 }
-body[data-page=board] {
+body[data-project-key] {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
 }
-body[data-page=board] > .topbar {
+body[data-project-key] > .topbar {
   flex: 0 0 auto;
 }
-body[data-page=board] .page {
+body[data-project-key] .page {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
@@ -900,12 +900,28 @@ body[data-page=board] .page {
   display: flex;
   flex-direction: column;
 }
-body[data-page=board] .page > * {
+body[data-project-key] .page > * {
   flex: 0 0 auto;
 }
 body[data-page=board] #board-scroll {
   flex: 1 1 auto;
   min-height: 0;
+}
+body[data-page=milestones] #milestones-list,
+body[data-page=releases] #releases-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+body[data-page=members] #members-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+body[data-page=settings] .page > .tab-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 .auth-wrap {
   min-height: 100vh;
