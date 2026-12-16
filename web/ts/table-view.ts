@@ -42,6 +42,48 @@ let sortDir: SortDir = 'asc';
 let refreshTimer: number | undefined;
 const collapsed = new Set<string>();
 
+/* ---------- 列宽（拖动表头边界调整，存 localStorage） ---------- */
+const COL_WIDTH_KEY = 'dodogo.table.colWidths';
+const MIN_COL_WIDTH = 60;
+const DEFAULT_COL_WIDTH: Record<string, number> = {
+  'tv-col-no': 84,
+  'tv-col-title': 340,
+  'tv-col-board': 110,
+  'tv-col-status': 120,
+  'tv-col-priority': 88,
+  'tv-col-assignee': 130,
+  'tv-col-labels': 150,
+  'tv-col-due': 120,
+  'tv-col-updated': 150,
+};
+
+function loadColWidths(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(COL_WIDTH_KEY);
+    if (!raw) return {};
+    const obj = JSON.parse(raw) as unknown;
+    if (!obj || typeof obj !== 'object') return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
+      if (typeof v === 'number' && v >= MIN_COL_WIDTH && v <= 1600) out[k] = Math.round(v);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function saveColWidths(): void {
+  try {
+    if (Object.keys(customWidths).length) localStorage.setItem(COL_WIDTH_KEY, JSON.stringify(customWidths));
+    else localStorage.removeItem(COL_WIDTH_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+let customWidths: Record<string, number> = loadColWidths();
+
 export function initTableView(): void {
   root = qs<HTMLElement>('#table-view');
   if (!root) return;
@@ -373,9 +415,26 @@ function render(): void {
   }
 
   const table = el('table', { class: 'tv-table' });
+  // 列宽：自定义列宽存在时按像素固定表格总宽；否则保持 100% 铺满（浏览器按列比例伸缩）
+  const colgroup = el('colgroup');
+  const colEls: HTMLElement[] = [];
+  const hasCustom = cols.some((c) => customWidths[c.cls] != null);
+  for (const c of cols) {
+    const col = el('col');
+    const w = customWidths[c.cls] ?? DEFAULT_COL_WIDTH[c.cls] ?? 120;
+    col.style.width = `${w}px`;
+    colgroup.append(col);
+    colEls.push(col);
+  }
+  if (hasCustom) {
+    const total = cols.reduce((s, c) => s + (customWidths[c.cls] ?? DEFAULT_COL_WIDTH[c.cls] ?? 120), 0);
+    table.style.width = `${total}px`;
+  }
+  table.append(colgroup);
+
   const thead = el('thead');
   const headRow = el('tr');
-  for (const c of cols) {
+  cols.forEach((c, i) => {
     const th = el('th', { class: `${c.cls}${c.key ? ' sortable' : ''}` });
     th.innerHTML = esc(c.label) + (c.key && sortKey === c.key ? ` <span class="tv-sort">${sortDir === 'asc' ? '↑' : '↓'}</span>` : '');
     if (c.key) {
@@ -388,8 +447,21 @@ function render(): void {
         render();
       });
     }
+    const rz = el('span', { class: 'tv-resizer', title: '拖动调整列宽，双击恢复默认' });
+    rz.addEventListener('click', (e) => e.stopPropagation());
+    rz.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      customWidths = {};
+      saveColWidths();
+      render();
+    });
+    rz.addEventListener('pointerdown', (e) => {
+      startResize(e as PointerEvent, i, cols, colEls, table);
+    });
+    th.append(rz);
     headRow.append(th);
-  }
+  });
   thead.append(headRow);
   table.append(thead);
 
@@ -428,6 +500,54 @@ function render(): void {
   const wrap = el('div', { class: 'tv-scroll' });
   wrap.append(table);
   root.append(wrap);
+}
+
+/** 拖动表头右边界调整列宽（双击手柄恢复默认） */
+function startResize(
+  ev: PointerEvent,
+  index: number,
+  cols: ColDef[],
+  colEls: HTMLElement[],
+  table: HTMLElement,
+): void {
+  if (ev.button !== 0) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+
+  // 以当前实际渲染宽度为基准，把所有可见列锁定为像素宽度
+  const ths = Array.from(table.querySelectorAll('thead th')) as HTMLElement[];
+  const widths = cols.map((c, i) => {
+    const rendered = ths[i]?.getBoundingClientRect().width ?? 0;
+    const fallback = parseInt(colEls[i]?.style.width || '', 10) || DEFAULT_COL_WIDTH[c.cls] || 120;
+    return Math.max(MIN_COL_WIDTH, Math.round(rendered || fallback));
+  });
+  const apply = (): void => {
+    cols.forEach((c, i) => {
+      colEls[i].style.width = `${widths[i]}px`;
+      customWidths[c.cls] = widths[i];
+    });
+    table.style.width = `${widths.reduce((a, b) => a + b, 0)}px`;
+  };
+  apply();
+
+  const startX = ev.clientX;
+  const startW = widths[index];
+  document.body.classList.add('tv-resizing');
+
+  const onMove = (e: PointerEvent): void => {
+    widths[index] = Math.max(MIN_COL_WIDTH, Math.round(startW + (e.clientX - startX)));
+    apply();
+  };
+  const onUp = (): void => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    document.body.classList.remove('tv-resizing');
+    saveColWidths();
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
 }
 
 function buildRow(card: TableCard, cols: ColDef[]): HTMLElement {

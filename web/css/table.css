@@ -25,6 +25,13 @@ body[data-page="table"] .table-view-wrap {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow: hidden;
+}
+body[data-page="table"] .table-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ---- 工具栏 ---- */
@@ -73,6 +80,8 @@ body[data-page="table"] .table-view-wrap {
 
 .tv-table {
   width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13.5px;
@@ -89,6 +98,39 @@ body[data-page="table"] .table-view-wrap {
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 列宽拖拽手柄 */
+.tv-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.tv-resizer::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 0.12s;
+}
+.tv-resizer:hover::after,
+body.tv-resizing .tv-resizer:active::after {
+  background: var(--primary);
+}
+body.tv-resizing {
+  cursor: col-resize;
+  user-select: none;
 }
 .tv-table thead th.sortable { cursor: pointer; user-select: none; }
 .tv-table thead th.sortable:hover { color: var(--text); }
@@ -106,15 +148,15 @@ body[data-page="table"] .table-view-wrap {
 .tv-row:hover { background: var(--surface-2); }
 .tv-row.tv-archived { color: var(--text-2); }
 
-.tv-col-no { width: 1%; white-space: nowrap; }
-.tv-col-title { min-width: 260px; max-width: 520px; }
-.tv-col-board { white-space: nowrap; }
-.tv-col-status { white-space: nowrap; }
-.tv-col-priority { white-space: nowrap; }
-.tv-col-assignee { white-space: nowrap; }
-.tv-col-labels { max-width: 200px; }
-.tv-col-due { white-space: nowrap; }
-.tv-col-updated { white-space: nowrap; }
+.tv-col-no { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-col-title { overflow: hidden; }
+.tv-col-board { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-col-status { white-space: nowrap; overflow: hidden; }
+.tv-col-priority { white-space: nowrap; overflow: hidden; }
+.tv-col-assignee { white-space: nowrap; overflow: hidden; }
+.tv-col-labels { overflow: hidden; }
+.tv-col-due { white-space: nowrap; overflow: hidden; }
+.tv-col-updated { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .tv-no {
   color: var(--text-2);
@@ -125,9 +167,17 @@ body[data-page="table"] .table-view-wrap {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
 }
-.tv-title-text { font-weight: 500; }
+.tv-title-text {
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tv-title .chip { flex: 0 0 auto; }
 
 .tv-status {
   display: inline-flex;
@@ -154,9 +204,11 @@ body[data-page="table"] .table-view-wrap {
 
 .tv-labels {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   gap: 4px;
 }
+.tv-labels .chip { flex: 0 0 auto; }
 
 .tv-due.overdue { color: var(--danger); font-weight: 500; }
 
