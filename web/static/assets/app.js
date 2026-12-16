@@ -25196,6 +25196,42 @@ img.ProseMirror-separator {
   var sortDir = "asc";
   var refreshTimer2;
   var collapsed = /* @__PURE__ */ new Set();
+  var COL_WIDTH_KEY = "dodogo.table.colWidths";
+  var MIN_COL_WIDTH = 60;
+  var DEFAULT_COL_WIDTH = {
+    "tv-col-no": 84,
+    "tv-col-title": 340,
+    "tv-col-board": 110,
+    "tv-col-status": 120,
+    "tv-col-priority": 88,
+    "tv-col-assignee": 130,
+    "tv-col-labels": 150,
+    "tv-col-due": 120,
+    "tv-col-updated": 150
+  };
+  function loadColWidths() {
+    try {
+      const raw = localStorage.getItem(COL_WIDTH_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== "object") return {};
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (typeof v === "number" && v >= MIN_COL_WIDTH && v <= 1600) out[k] = Math.round(v);
+      }
+      return out;
+    } catch {
+      return {};
+    }
+  }
+  function saveColWidths() {
+    try {
+      if (Object.keys(customWidths).length) localStorage.setItem(COL_WIDTH_KEY, JSON.stringify(customWidths));
+      else localStorage.removeItem(COL_WIDTH_KEY);
+    } catch {
+    }
+  }
+  var customWidths = loadColWidths();
   function initTableView() {
     root = qs("#table-view");
     if (!root) return;
@@ -25489,9 +25525,24 @@ img.ProseMirror-separator {
       return;
     }
     const table2 = el("table", { class: "tv-table" });
+    const colgroup = el("colgroup");
+    const colEls = [];
+    const hasCustom = cols.some((c) => customWidths[c.cls] != null);
+    for (const c of cols) {
+      const col = el("col");
+      const w = customWidths[c.cls] ?? DEFAULT_COL_WIDTH[c.cls] ?? 120;
+      col.style.width = `${w}px`;
+      colgroup.append(col);
+      colEls.push(col);
+    }
+    if (hasCustom) {
+      const total = cols.reduce((s, c) => s + (customWidths[c.cls] ?? DEFAULT_COL_WIDTH[c.cls] ?? 120), 0);
+      table2.style.width = `${total}px`;
+    }
+    table2.append(colgroup);
     const thead = el("thead");
     const headRow = el("tr");
-    for (const c of cols) {
+    cols.forEach((c, i) => {
       const th = el("th", { class: `${c.cls}${c.key ? " sortable" : ""}` });
       th.innerHTML = esc(c.label) + (c.key && sortKey === c.key ? ` <span class="tv-sort">${sortDir === "asc" ? "\u2191" : "\u2193"}</span>` : "");
       if (c.key) {
@@ -25504,8 +25555,21 @@ img.ProseMirror-separator {
           render2();
         });
       }
+      const rz = el("span", { class: "tv-resizer", title: "\u62D6\u52A8\u8C03\u6574\u5217\u5BBD\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4" });
+      rz.addEventListener("click", (e) => e.stopPropagation());
+      rz.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        customWidths = {};
+        saveColWidths();
+        render2();
+      });
+      rz.addEventListener("pointerdown", (e) => {
+        startResize(e, i, cols, colEls, table2);
+      });
+      th.append(rz);
       headRow.append(th);
-    }
+    });
     thead.append(headRow);
     table2.append(thead);
     const groups = buildGroups(cards);
@@ -25538,6 +25602,42 @@ img.ProseMirror-separator {
     const wrap2 = el("div", { class: "tv-scroll" });
     wrap2.append(table2);
     root.append(wrap2);
+  }
+  function startResize(ev, index, cols, colEls, table2) {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const ths = Array.from(table2.querySelectorAll("thead th"));
+    const widths = cols.map((c, i) => {
+      const rendered = ths[i]?.getBoundingClientRect().width ?? 0;
+      const fallback = parseInt(colEls[i]?.style.width || "", 10) || DEFAULT_COL_WIDTH[c.cls] || 120;
+      return Math.max(MIN_COL_WIDTH, Math.round(rendered || fallback));
+    });
+    const apply2 = () => {
+      cols.forEach((c, i) => {
+        colEls[i].style.width = `${widths[i]}px`;
+        customWidths[c.cls] = widths[i];
+      });
+      table2.style.width = `${widths.reduce((a, b) => a + b, 0)}px`;
+    };
+    apply2();
+    const startX = ev.clientX;
+    const startW = widths[index];
+    document.body.classList.add("tv-resizing");
+    const onMove = (e) => {
+      widths[index] = Math.max(MIN_COL_WIDTH, Math.round(startW + (e.clientX - startX)));
+      apply2();
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      document.body.classList.remove("tv-resizing");
+      saveColWidths();
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   }
   function buildRow(card2, cols) {
     const tr2 = el("tr", { class: "tv-row" + (card2.status === "archived" ? " tv-archived" : ""), "data-card": String(card2.id) });
