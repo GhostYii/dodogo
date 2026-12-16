@@ -276,3 +276,57 @@ export interface Me {
   role: string;
   email?: string;
 }
+
+/** 全局表格视图（仅所有者 / 管理员） */
+export interface TableColumn {
+  id: number;
+  boardId: number;
+  boardName: string;
+  name: string;
+  position: number;
+  color: string;
+  isDone: boolean;
+}
+
+export interface TableCard {
+  id: number;
+  no: number;
+  number: string;
+  title: string;
+  boardId: number;
+  boardName: string;
+  columnId: number;
+  columnName: string;
+  columnColor: string;
+  columnIsDone: boolean;
+  priority: string;
+  assignee: AssigneeDto | null;
+  labelIds: number[];
+  startDate: string | null;
+  dueDate: string | null;
+  estimateHours: number | null;
+  milestoneId: number | null;
+  milestoneName: string | null;
+  versionId: number | null;
+  versionName: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MetaRef {
+  id: number;
+  name: string;
+}
+
+export interface ProjectTable {
+  projectKey: string;
+  projectName: string;
+  boards: BoardDto[];
+  columns: TableColumn[];
+  cards: TableCard[];
+  members: AssigneeDto[];
+  labels: LabelDto[];
+  milestones: MetaRef[];
+  versions: MetaRef[];
+}

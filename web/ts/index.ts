@@ -5,6 +5,7 @@ import { initTopbar } from './topbar';
 import { initAuth } from './auth';
 import { initHome } from './home';
 import { initBoard } from './board';
+import { initTableView } from './table-view';
 import { initMetaList } from './meta-list';
 import { initMembers } from './members';
 import { initSettings } from './settings';
@@ -32,6 +33,9 @@ function init(): void {
       break;
     case 'board':
       initBoard();
+      break;
+    case 'table':
+      initTableView();
       break;
     case 'milestones':
       initMetaList('milestones');
