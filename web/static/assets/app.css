@@ -1258,11 +1258,18 @@ body[data-page=settings] .page > .tab-pane {
 .settings-tabs {
   display: flex;
   gap: 4px;
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
   border-bottom: 1px solid var(--border);
   margin-bottom: 16px;
 }
 .tab-pane {
+  width: 100%;
   max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .settings-card {
   margin-bottom: 16px;
