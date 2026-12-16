@@ -295,8 +295,18 @@ body[data-page="settings"] .page > .tab-pane {
 .settings-icon-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 
 /* ---- 设置页 ---- */
-.settings-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-.tab-pane { max-width: 640px; }
+/* 标签栏与表单作为一个 640px 宽的整段，在页面中间居中显示 */
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.tab-pane { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
 .settings-card { margin-bottom: 16px; }
 .danger-zone { border-color: rgba(239, 68, 68, 0.4); }
 
